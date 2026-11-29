@@ -167,7 +167,6 @@
             background: #FDA8A6;
         }
 
-        /* Espaço reservado com o tamanho exato do cartão e a frase centrada */
         .card.placeholder {
             background: transparent;
             border: 1px dashed #E0E0E0;
@@ -212,7 +211,7 @@
     <!-- Top Navigation / Header -->
     <header class="header">
         <button class="header-btn" type="button" aria-label="Back">
-            <img src="back.svg" alt="Back">
+            <img src="back.svg" alt="Back" style="opacity: 0;">
         </button>
         <button class="header-btn" type="button" aria-label="Logo">
             <img src="logo.svg" alt="Logo">
@@ -265,15 +264,24 @@
     </main>
 
     <script>
+        // Lógica para os botões de tópicos
+        document.querySelectorAll('.topic-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                if (!button.classList.contains('locked')) {
+                    window.location.href = "debate_page.html";
+                }
+            });
+        });
+
         async function loadHomePageData() {
             try {
                 const response = await fetch('default_values.json');
                 const data = await response.json();
                 const hp = data.home_page;
 
-                // 1. Proposals to Support
+                // 1. Proposals to Support -> support_pag.html
                 populateCarousel('support-carousel', hp.proposals_to_support || [], card => {
-                    return `<button type="button" class="card bordered">
+                    return `<button type="button" class="card bordered" onclick="window.location.href='support_pag.html'">
                         <div>
                             <div class="card-title">${card.title}</div>
                             <div class="card-desc">${card.small_description}</div>
@@ -282,9 +290,9 @@
                     </button>`;
                 });
 
-                // 2. Accepted Proposals
+                // 2. Accepted Proposals -> accepted_proposal_page.html
                 populateCarousel('accepted-carousel', hp.accepted_proposals, card => {
-                    return `<button type="button" class="card">
+                    return `<button type="button" class="card" onclick="window.location.href='accepted_proposal_page.html'">
                         <div>
                             <div class="card-title">${card.title}</div>
                             <div class="card-desc">${card.small_description}</div>
@@ -293,9 +301,9 @@
                     </button>`;
                 });
 
-                // 3. Confirmed Decisions
+                // 3. Confirmed Decisions -> confirmed-proposal_page.html
                 populateCarousel('confirmed-carousel', hp.confirmed_decisions, card => {
-                    return `<button type="button" class="card success">
+                    return `<button type="button" class="card success" onclick="window.location.href='confirmed_proposal_page.html'">
                         <div>
                             <div class="card-title">${card.title}</div>
                             <div class="card-desc">${card.small_description}</div>
@@ -303,14 +311,17 @@
                     </button>`;
                 });
 
-                // 4. Cancelled & Rejected
+                // 4. Cancelled & Rejected Proposals -> rejected_proposal_page.html (se vermelho) / cancelled_proposal_page.html (senao)
                 populateCarousel('cancelled-carousel', hp.cancelled_rejected_proposals, card => {
                     const isRejected = card.state === "rejected";
                     const cardClass = isRejected ? "card danger" : "card";
                     const titleClass = isRejected ? "card-title" : "card-title muted";
                     const descClass = isRejected ? "card-desc" : "card-desc muted";
+                    
+                    // Define o destino dependendo se é rejeitado (vermelho) ou cancelado
+                    const targetPage = isRejected ? 'rejected_proposal_page.html' : 'cancelled_proposal_page.html';
 
-                    return `<button type="button" class="${cardClass}">
+                    return `<button type="button" class="${cardClass}" onclick="window.location.href='${targetPage}'">
                         <div>
                             <div class="${titleClass}">${card.title}</div>
                             <div class="${descClass}">${card.small_description}</div>
@@ -328,7 +339,6 @@
             container.innerHTML = "";
 
             if (!items || items.length === 0) {
-                // Mantém o espaço exato do cartão com a frase centrada lá dentro
                 container.innerHTML = `<div class="card placeholder">No current proposals</div>`;
                 return;
             }
