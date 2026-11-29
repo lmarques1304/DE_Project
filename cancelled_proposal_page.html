@@ -18,7 +18,7 @@
             font-family: 'Inter', sans-serif;
             background: white;
             color: black;
-            overflow: hidden;
+            overflow: hidden; /* Previne scroll duplo no body */
         }
 
         /* Contentor Principal (Proporção de Telemóvel) */
@@ -33,7 +33,7 @@
             background: white;
         }
 
-        /* Header fixo no topo */
+       /* Header fixo no topo */
         .header {
             display: flex;
             justify-content: space-between;
@@ -63,8 +63,7 @@
             height: 2rem;
         }
         
-        
-        /* Conteúdo Principal Scrollável sem barra de scroll */
+        /* Conteúdo Principal Scrollável */
         .content {
             flex: 1;
             overflow-y: auto;
@@ -73,7 +72,7 @@
             flex-direction: column;
             gap: 1.25rem;
             padding-top: 5rem;
-            padding-bottom: 2rem;
+            padding-bottom: 7rem; /* Espaço para não ficar por baixo do footer fixo */
             scrollbar-width: none; /* Firefox */
             -ms-overflow-style: none; /* Internet Explorer 10+ */
         }
@@ -82,7 +81,7 @@
             display: none; /* Chrome, Safari e Opera */
         }
 
-        /* Texto esmaecido (cor cinzenta da imagem) */
+        /* Texto esmaecido */
         .muted-text {
             color: rgba(196.15, 196.15, 196.15, 0.55);
         }
@@ -122,6 +121,7 @@
             flex-shrink: 0;
         }
 
+        /* Votos e Tópico */
         .topic-and-votes {
             display: flex;
             flex-direction: column;
@@ -143,7 +143,7 @@
             font-weight: 700;
         }
 
-        /* Secção da Caixa com Estado Cancelado */
+        /* Secção de Descrição e Caixa Cinzenta */
         .description-section {
             display: flex;
             flex-direction: column;
@@ -156,32 +156,40 @@
         }
 
         .description-box {
-            position: relative;
             width: 100%;
             height: 33rem;
             background: rgba(237.84, 237.84, 237.84, 0.24);
             border-radius: 0.3rem;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 1rem;
-            text-align: center;
+            padding: 1rem;
         }
 
-        /* Texto de Proposta Cancelada */
+        /* Footer Fixo em Baixo com o Texto Cancelado */
+        .footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0.2rem;
+            z-index: 100;
+        }
+
         .cancelled-title {
             color: black;
-            font-size: 2.25rem;
-            font-weight: 600;
+            font-size: 1.25rem;
+            font-weight: 700;
             line-height: 1.1;
             text-transform: uppercase;
         }
 
         .cancelled-subtitle {
             color: black;
-            font-size: 1rem;
+            font-size: 0.8rem;
             font-weight: 400;
         }
     </style>
@@ -201,7 +209,6 @@
             <img src="account.svg" alt="Account">
         </button>
     </header>   
-
 
     <!-- Conteúdo Principal Scrollável -->
     <main class="content">
@@ -225,21 +232,20 @@
             </div>
         </div>
 
-        <!-- Descrição e Caixa com o Estado Cancelado -->
+        <!-- Descrição e Caixa -->
         <div class="description-section">
             <h2 class="section-heading muted-text">Description</h2>
-            <div class="description-box">
-                <div class="cancelled-title">
-                    CANCELLED<br>PROPOSAL
-                </div>
-                <div class="cancelled-subtitle">
-                    (didn’t get enough votes in favor)
-                </div>
-            </div>
+            <div class="description-box"></div>
         </div>
     </main>
+
+    <!-- Footer Fixo com o Texto Cancelado -->
+    <footer class="footer">
+        <div class="cancelled-title">CANCELLED PROPOSAL</div>
+        <div class="cancelled-subtitle">(didn’t get enough votes in favor)</div>
+    </footer>
 </div>
 
 </body>
 </html>
-```[cite: 7]
+```[cite: 4, 7, 10]
