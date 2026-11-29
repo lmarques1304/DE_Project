@@ -179,6 +179,14 @@
     </main>
 </div>
 
+<script>
+    // Adiciona o redirecionamento a todos os cartões de proposta
+    document.querySelectorAll('.proposal-card').forEach(card => {
+        card.addEventListener('click', () => {
+            window.location.href = 'filtering_phase_page.html';
+        });
+    });
+</script>
+
 </body>
 </html>
-```[cite: 4]
