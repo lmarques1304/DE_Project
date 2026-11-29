@@ -1,17 +1,168 @@
- <div style="width: 390px; height: 1400px; position: relative; background: white; margin: 0 auto;">
-    <div style="width: 343px; left: 30px; top: 116px; position: absolute; color: black; font-size: 32px; font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 400; word-wrap: break-word">LOGIN /<br/>CREATE ACCOUNT</div>
-    <div style="width: 319.67px; left: 30px; top: 266px; position: absolute; color: #78C056; font-size: 14.65px; font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 400; word-wrap: break-word">Email</div>
-    <div style="width: 343px; height: 30px; left: 30px; top: 292px; position: absolute; background: #EEEEEE; border-radius: 9.40px"></div>
-    <div style="width: 319.67px; left: 30px; top: 338px; position: absolute; color: #78C056; font-size: 14.65px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 400; word-wrap: break-word">Password</div>
-    <div style="width: 343px; height: 30px; left: 30px; top: 364px; position: absolute; background: #EEEEEE; border-radius: 9.40px"></div>
-    <div style="height: 32px; padding-left: 9.35px; padding-right: 9.35px; padding-top: 4.68px; padding-bottom: 4.68px; left: 31px; top: 434px; position: absolute; background: #78C056; border-radius: 4.40px; outline: 2.19px #78C056 solid; outline-offset: -2.19px; justify-content: center; align-items: center; gap: 1.46px; display: inline-flex">
-        <div style="text-align: right; color: black; font-size: 20px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 400; word-wrap: break-word">Create account</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Create Account</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset e Configuração Global */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            background: white;
+            color: black;
+            overflow-x: hidden;
+        }
+
+        /* Contentor Principal (Proporção de Telemóvel) */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 410px;
+            min-height: 100vh;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        /* Header / Logótipo no Topo */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-top: 0.5rem;
+        }
+
+        .header img {
+            width: 2.8rem;
+            height: auto;
+            display: block;
+        }
+
+        .header-title {
+            color: black;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Título Principal da Página */
+        .page-title {
+            font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.1;
+            margin-top: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        /* Formulário */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .input-label {
+            color: #78C056;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        .input-box {
+            width: 100%;
+            height: 2.75rem;
+            background: #EEEEEE;
+            border: none;
+            border-radius: 0.6rem;
+            padding: 0 1rem;
+            font-family: inherit;
+            font-size: 1rem;
+            color: black;
+            outline: none;
+        }
+
+        /* Botões de Ação (Create Account e Login) */
+        .actions-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            background: #78C056;
+            border: 2px solid #78C056;
+            color: black;
+            font-family: inherit;
+            font-size: 1.15rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.1s ease;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <!-- Header com Logo -->
+        <header class="header">
+            <img src="logo.svg" alt="Uc Connect Logo">
+            <span class="header-title">Uc Connect</span>
+        </header>
+
+        <!-- Título -->
+        <h1 class="page-title">LOGIN /<br>CREATE ACCOUNT</h1>
+
+        <!-- Campos de Input -->
+        <div class="form-group">
+            <div class="input-field">
+                <label class="input-label" for="email">Email</label>
+                <input type="email" id="email" class="input-box" required>
+            </div>
+
+            <div class="input-field">
+                <label class="input-label" for="password">Password</label>
+                <input type="password" id="password" class="input-box" required>
+            </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="actions-row">
+            <button type="button" class="btn">Create account</button>
+            <button type="button" class="btn">Login</button>
+        </div>
     </div>
-    <div style="height: 32px; padding-left: 9.35px; padding-right: 9.35px; padding-top: 4.68px; padding-bottom: 4.68px; left: 298.09px; top: 434px; position: absolute; background: #78C056; border-radius: 4.40px; outline: 2.19px #78C056 solid; outline-offset: -2.19px; justify-content: center; align-items: center; gap: 1.46px; display: inline-flex">
-        <div style="color: black; font-size: 20px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 400; word-wrap: break-word">Login</div>
-    </div>
-    <div style="width: 46px; height: 26.33px; left: 40.34px; top: 33.67px; position: absolute;">
-        <img src="logo.svg">
-        <div  style="position: absolute; left: 62px; top: 10px; width: 124px; color: black; font-size: 20px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight:600; word-wrap: break-word">Uc Connect</div>
-    </div>
-</div>
+
+</body>
+</html>
