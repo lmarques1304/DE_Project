@@ -259,12 +259,13 @@
 
     <!-- Footer Fixo com Comentário e Suporte -->
     <footer class="footer">
-        <button type="button" class="comment-tab">COMMENT</button>
+        <button type="button" class="comment-tab" id="commentBtn">COMMENT</button>
         <button type="button" class="support-btn" id="supportBtn">SUPPORT</button>
     </footer>
 </div>
 
 <script>
+    // Lógica do botão Support
     const supportBtn = document.getElementById('supportBtn');
     const supportsNumberElem = document.getElementById('supportsNumber');
 
@@ -273,19 +274,22 @@
         const isSupported = this.classList.contains('supported');
 
         if (isSupported) {
-            // Volta ao estado desativado (Img 1)
             this.classList.remove('supported');
             this.textContent = "SUPPORT";
             supportsNumberElem.textContent = currentSupports - 1;
         } else {
-            // Passa para o estado ativo (Img 2)
             this.classList.add('supported');
             this.textContent = "SUPPORTED";
             supportsNumberElem.textContent = currentSupports + 1;
         }
     });
+
+    // Lógica de redirecionamento para a página de comentários
+    const commentBtn = document.getElementById('commentBtn');
+    commentBtn.addEventListener('click', function() {
+        window.location.href = 'comment_page.html';
+    });
 </script>
 
 </body>
 </html>
-```[cite: 4, 5, 6, 7]
