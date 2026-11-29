@@ -72,13 +72,13 @@
             flex-direction: column;
             gap: 1.25rem;
             padding-top: 5rem;
-            padding-bottom: 7rem; /* Espaço para não ficar por baixo do footer fixo */
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* Internet Explorer 10+ */
+            padding-bottom: 7rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         .content::-webkit-scrollbar {
-            display: none; /* Chrome, Safari e Opera */
+            display: none;
         }
 
         /* Texto esmaecido */
@@ -121,8 +121,8 @@
             flex-shrink: 0;
         }
 
-        /* Votos e Tópico */
-        .topic-and-votes {
+        /* Tópico e Métricas (Suportes ou Votos) */
+        .topic-and-metrics {
             display: flex;
             flex-direction: column;
             align-items: flex-end;
@@ -134,12 +134,12 @@
             font-size: 0.75rem;
         }
 
-        .votes-count {
+        .metrics-count {
             font-size: 0.75rem;
             line-height: 1.2;
         }
 
-        .votes-count strong {
+        .metrics-count strong {
             font-weight: 700;
         }
 
@@ -196,17 +196,18 @@
 </head>
 <body>
 
-<div class="proposal-container">
+<!-- Adiciona o atributo data-cancelled-phase="support" ou "voting" para definir o estado -->
+<div class="proposal-container" id="proposalContainer" data-cancelled-phase="support">
     <!-- Top Navigation / Header -->
     <header class="header">
-        <button class="header-btn" type="button" aria-label="Back">
-            <img src="back.svg" alt="Back">
+        <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
+            <img src="../back.svg" alt="Back">
         </button>
         <button class="header-btn" type="button" aria-label="Logo">
-            <img src="logo.svg" alt="Logo">
+            <img src="../logo.svg" alt="Logo">
         </button>
         <button class="header-btn" type="button" aria-label="Account">
-            <img src="account.svg" alt="Account">
+            <img src="../account.svg" alt="Account">
         </button>
     </header>   
 
@@ -223,11 +224,11 @@
                     <span>Anonymous</span>
                 </div>
             </div>
-            <div class="topic-and-votes">
+            <div class="topic-and-metrics">
                 <span class="topic-name">Topic where it belongs</span>
-                <div class="votes-count">
-                    <strong>10</strong> votes in favor<br>
-                    <strong>50</strong> votes against
+                <!-- O conteúdo aqui dentro muda automaticamente via JavaScript -->
+                <div class="metrics-count" id="metricsContainer">
+                    <!-- Dinâmico -->
                 </div>
             </div>
         </div>
@@ -241,11 +242,29 @@
 
     <!-- Footer Fixo com o Texto Cancelado -->
     <footer class="footer">
-        <div class="cancelled-title">CANCELLED PROPOSAL</div>
-        <div class="cancelled-subtitle">(didn’t get enough votes in favor)</div>
+        <div class="cancelled-title" id="cancelledTitle">CANCELLED PROPOSAL</div>
+        <div class="cancelled-subtitle" id="cancelledSubtitle">(didn’t get enough supports)</div>
     </footer>
 </div>
 
+<script>
+    // Podes alterar esta variável para "support" ou "voting" conforme a origem da proposta
+    const proposalPhase = "support"; // ou "voting"
+
+    const container = document.getElementById('proposalContainer');
+    const metricsContainer = document.getElementById('metricsContainer');
+    const cancelledSubtitle = document.getElementById('cancelledSubtitle');
+
+    container.setAttribute('data-cancelled-phase', proposalPhase);
+
+    if (proposalPhase === "support") {
+        metricsContainer.innerHTML = `<strong>10</strong> supports`;
+        cancelledSubtitle.textContent = "(didn’t get enough supports)";
+    } else {
+        metricsContainer.innerHTML = `<strong>10</strong> votes in favor<br><strong>50</strong> votes against`;
+        cancelledSubtitle.textContent = "(didn’t get enough votes in favor)";
+    }
+</script>
+
 </body>
 </html>
-```[cite: 4, 7, 10]
