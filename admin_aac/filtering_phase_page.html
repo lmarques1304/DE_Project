@@ -201,7 +201,83 @@
             color: black;
         }
 
-        /* Estilos do Pop-up */
+        /* Ecrã de Rejeição */
+        .rejection-view {
+            display: none; /* Oculto por padrão */
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .rejection-view.active {
+            display: flex; /* Visível quando ativado */
+        }
+
+        .rejection-title {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .rejection-subtitle {
+            font-size: 1rem;
+            font-weight: 400;
+            color: black;
+        }
+
+        .rejection-textarea {
+            width: 100%;
+            height: 33rem;
+            background: rgba(217, 217, 217, 0.55);
+            border: none;
+            border-radius: 0.3rem;
+            padding: 1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            color: black;
+            resize: none;
+            outline: none;
+        }
+
+        .rejection-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 1rem 1.5rem;
+            display: none; /* Oculto por padrão */
+            justify-content: flex-end;
+            align-items: center;
+            z-index: 100;
+            box-shadow: 0 -0.2rem 0.5rem rgba(0,0,0,0.05);
+        }
+
+        .rejection-footer.active {
+            display: flex;
+        }
+
+        .send-rejection-btn {
+            background: #78C056;
+            border: 2px solid #78C056;
+            color: black;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.15rem;
+            padding: 0.4rem 1.5rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+
+        .send-rejection-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .send-rejection-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Estilos do Pop-up de Aceitação */
         .popup-overlay {
             position: fixed;
             top: 0;
@@ -263,7 +339,6 @@
             line-height: 1.3;
         }
 
-        /* Contentor dinâmico para as linhas de entidades */
         #entitiesContainer {
             display: flex;
             flex-direction: column;
@@ -271,12 +346,12 @@
             max-height: 180px;
             overflow-y: auto;
             scroll-behavior: smooth;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         #entitiesContainer::-webkit-scrollbar {
-            display: none; /* Chrome, Safari */
+            display: none;
         }
 
         .popup-form-group {
@@ -375,7 +450,7 @@
 <div class="proposal-container">
     <!-- Top Navigation / Header -->
     <header class="header">
-        <button class="header-btn" type="button" aria-label="Back">
+        <button class="header-btn" id="backBtn" type="button" aria-label="Back">
             <img src="../back.svg" alt="Back">
         </button>
         <button class="header-btn" type="button" aria-label="Logo">
@@ -386,8 +461,8 @@
         </button>
     </header>   
 
-    <!-- Conteúdo Principal Scrollável -->
-    <main class="content">
+    <!-- Conteúdo Principal Scrollável (Vista Normal de Filtro) -->
+    <main class="content" id="mainContent">
         <h1 class="proposal-title">PROPOSAL TITLE</h1>
 
         <!-- Linha de Metadados -->
@@ -412,10 +487,22 @@
         </div>
     </main>
 
-    <!-- Footer Fixo com Ações Centradas -->
-    <footer class="footer">
+    <!-- Conteúdo Principal Scrollável (Vista de Rejeição) -->
+    <main class="content rejection-view" id="rejectionContent">
+        <h1 class="rejection-title">YOU ARE REJECTING<br>THIS PROPOSAL</h1>
+        <div class="rejection-subtitle">Please write the justification:</div>
+        <textarea class="rejection-textarea" placeholder=""></textarea>
+    </main>
+
+    <!-- Footer Fixo com Ações Centradas (Vista Normal) -->
+    <footer class="footer" id="mainFooter">
         <button class="action-btn accept-btn" id="acceptBtn" type="button">ACCEPT</button>
-        <button class="action-btn reject-btn" type="button">REJECT</button>
+        <button class="action-btn reject-btn" id="rejectBtn" type="button">REJECT</button>
+    </footer>
+
+    <!-- Footer Fixo com Botão SEND (Vista de Rejeição) -->
+    <footer class="rejection-footer" id="rejectionFooter">
+        <button class="send-rejection-btn" type="button">SEND</button>
     </footer>
 </div>
 
@@ -472,6 +559,14 @@
 
 <script>
     const acceptBtn = document.getElementById('acceptBtn');
+    const rejectBtn = document.getElementById('rejectBtn');
+    const backBtn = document.getElementById('backBtn');
+    
+    const mainContent = document.getElementById('mainContent');
+    const rejectionContent = document.getElementById('rejectionContent');
+    const mainFooter = document.getElementById('mainFooter');
+    const rejectionFooter = document.getElementById('rejectionFooter');
+
     const acceptPopup = document.getElementById('acceptPopup');
     const closePopupBtn = document.getElementById('closePopupBtn');
     const addEntityBtn = document.getElementById('addEntityBtn');
@@ -494,6 +589,24 @@
         }
     });
 
+    // Mudar para a página de rejeição ao clicar em REJECT
+    rejectBtn.addEventListener('click', () => {
+        mainContent.style.display = 'none';
+        mainFooter.style.display = 'none';
+        rejectionContent.classList.add('active');
+        rejectionFooter.classList.add('active');
+    });
+
+    // Voltar à página principal se estiver na rejeição e clicar na seta Back
+    backBtn.addEventListener('click', () => {
+        if (rejectionContent.classList.contains('active')) {
+            rejectionContent.classList.remove('active');
+            rejectionFooter.classList.remove('active');
+            mainContent.style.display = 'flex';
+            mainFooter.style.display = 'flex';
+        }
+    });
+
     // Adicionar nova linha de Entitie e Number ao clicar em "Add entitie" e fazer scroll automático
     addEntityBtn.addEventListener('click', () => {
         const newGroup = document.createElement('div');
@@ -509,12 +622,10 @@
             </div>
         `;
         entitiesContainer.appendChild(newGroup);
-        
-        // Faz o scroll seguir automaticamente para a última entidade adicionada
         entitiesContainer.scrollTop = entitiesContainer.scrollHeight;
     });
 </script>
 
 </body>
 </html>
-```[cite: 6, 8]
+```[cite: 6, 8, 9]
