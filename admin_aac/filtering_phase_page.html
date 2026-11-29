@@ -165,7 +165,7 @@
             background: white;
             padding: 1rem 1.5rem;
             display: flex;
-            justify-content: center; /* Centra os botões horizontalmente */
+            justify-content: center;
             gap: 1rem;
             align-items: center;
             z-index: 100;
@@ -199,6 +199,174 @@
             background: #C05656;
             border-color: #C05656;
             color: black;
+        }
+
+        /* Estilos do Pop-up */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .popup-card {
+            background: white;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 1.5rem;
+            border: 3px solid black;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            overflow: hidden; 
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .popup-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .close-popup-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 0.25rem;
+        }
+
+        .popup-instruction {
+            font-size: 0.75rem;
+            color: black;
+            line-height: 1.3;
+        }
+
+        /* Contentor dinâmico para as linhas de entidades */
+        #entitiesContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-height: 180px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE */
+        }
+
+        #entitiesContainer::-webkit-scrollbar {
+            display: none; /* Chrome, Safari */
+        }
+
+        .popup-form-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .popup-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .popup-field.entity {
+            flex: 2;
+        }
+
+        .popup-field.number {
+            flex: 1;
+        }
+
+        .popup-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .popup-input {
+            width: 100%;
+            background: #EAEAEA;
+            border: none;
+            border-radius: 0.3rem;
+            padding: 0.5rem;
+            font-size: 0.85rem;
+            color: black;
+            outline: none;
+        }
+
+        .popup-input.readonly-number {
+            background: #EAEAEA;
+            cursor: default;
+        }
+
+        .add-entity-btn {
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: black;
+            padding: 0.1rem 0;
+        }
+
+        .add-entity-icon {
+            width: 1.4rem;
+            height: 1.4rem;
+            background: #78C056;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .popup-note {
+            font-size: 0.6rem;
+            color: #444;
+            line-height: 1.25;
+        }
+
+        .popup-send-btn {
+            background: #78C056;
+            border: none;
+            border-radius: 0.4rem;
+            padding: 0.45rem 1.4rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            align-self: flex-end;
+            transition: filter 0.15s ease;
+        }
+
+        .popup-send-btn:hover {
+            filter: brightness(0.95);
         }
     </style>
 </head>
@@ -246,11 +414,107 @@
 
     <!-- Footer Fixo com Ações Centradas -->
     <footer class="footer">
-        <button class="action-btn accept-btn" type="button">ACCEPT</button>
+        <button class="action-btn accept-btn" id="acceptBtn" type="button">ACCEPT</button>
         <button class="action-btn reject-btn" type="button">REJECT</button>
     </footer>
 </div>
 
+<!-- Pop-up de Aceitação -->
+<div class="popup-overlay" id="acceptPopup">
+    <div class="popup-card">
+        <div class="popup-header">
+            <div class="popup-title">YOU ARE ACCEPTING<br>THIS PROPOSAL</div>
+            <button class="close-popup-btn" id="closePopupBtn" type="button">&times;</button>
+        </div>
+
+        <div class="popup-instruction">
+            What entities would be involved?<br>
+            <span style="font-size: 0.65rem; color: #555;">(The minimum number of votes required for the proposal to happen will be automatically filled)</span>
+        </div>
+
+        <!-- Contentor dinâmico onde as linhas de entidades vão aparecer -->
+        <div id="entitiesContainer">
+            <div class="popup-form-group">
+                <div class="popup-field entity">
+                    <label class="popup-label">Entitie</label>
+                    <input type="text" class="popup-input">
+                </div>
+                <div class="popup-field number">
+                    <label class="popup-label">Number</label>
+                    <input type="text" class="popup-input readonly-number" readonly>
+                </div>
+            </div>
+
+            <div class="popup-form-group">
+                <div class="popup-field entity">
+                    <label class="popup-label">Entitie</label>
+                    <input type="text" class="popup-input">
+                </div>
+                <div class="popup-field number">
+                    <label class="popup-label">Number</label>
+                    <input type="text" class="popup-input readonly-number" readonly>
+                </div>
+            </div>
+        </div>
+
+        <button class="add-entity-btn" id="addEntityBtn" type="button">
+            <div class="add-entity-icon">+</div>
+            Add entitie
+        </button>
+
+        <div class="popup-note">
+            NOTE: If you have more then 1 entity, the minimum number of votes required will be the average of the numbers presented for each entity.
+        </div>
+
+        <button class="popup-send-btn" type="button">SEND</button>
+    </div>
+</div>
+
+<script>
+    const acceptBtn = document.getElementById('acceptBtn');
+    const acceptPopup = document.getElementById('acceptPopup');
+    const closePopupBtn = document.getElementById('closePopupBtn');
+    const addEntityBtn = document.getElementById('addEntityBtn');
+    const entitiesContainer = document.getElementById('entitiesContainer');
+
+    // Mostrar o pop-up ao clicar em ACCEPT
+    acceptBtn.addEventListener('click', () => {
+        acceptPopup.classList.add('active');
+    });
+
+    // Fechar o pop-up ao clicar no X
+    closePopupBtn.addEventListener('click', () => {
+        acceptPopup.classList.remove('active');
+    });
+
+    // Fechar o pop-up se clicar fora da caixa branca
+    acceptPopup.addEventListener('click', (e) => {
+        if (e.target === acceptPopup) {
+            acceptPopup.classList.remove('active');
+        }
+    });
+
+    // Adicionar nova linha de Entitie e Number ao clicar em "Add entitie" e fazer scroll automático
+    addEntityBtn.addEventListener('click', () => {
+        const newGroup = document.createElement('div');
+        newGroup.className = 'popup-form-group';
+        newGroup.innerHTML = `
+            <div class="popup-field entity">
+                <label class="popup-label">Entitie</label>
+                <input type="text" class="popup-input">
+            </div>
+            <div class="popup-field number">
+                <label class="popup-label">Number</label>
+                <input type="text" class="popup-input readonly-number" readonly>
+            </div>
+        `;
+        entitiesContainer.appendChild(newGroup);
+        
+        // Faz o scroll seguir automaticamente para a última entidade adicionada
+        entitiesContainer.scrollTop = entitiesContainer.scrollHeight;
+    });
+</script>
+
 </body>
 </html>
-```[cite: 6]
+```[cite: 6, 8]
