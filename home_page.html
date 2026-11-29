@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topics to Debate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-top: 5rem;
+        }
+
+       /* Header fixo no topo */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 410px;
+            padding: 1rem 1.5rem;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffffff;
+            z-index: 100;
+        }
+
+        /* Botões do header */
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .header-btn img {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+        }
+        
+
+        .main-container {
+            width: 100%;
+            max-width: 410px;
+            padding: 0.5rem 1.5rem 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        h1.section-title {
+            font-size: 2rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+        }
+
+        h2.section-subtitle {
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        h2.section-subtitle span {
+            font-weight: 700;
+        }
+
+        .topics-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            align-items: center;
+        }
+
+        .topic-btn {
+            background: #78C056;
+            border: none;
+            border-radius: 0.35rem;
+            padding: 0.35rem 0.85rem;
+            font-size: 1.15rem;
+            font-family: inherit;
+            color: #000000;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .topic-btn.locked {
+            background: #D9D9D9;
+            color: #9E9E9E;
+            cursor: not-allowed;
+        }
+
+        .lock-icon {
+            width: 0.95rem;
+            height: 0.95rem;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .carousel-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .carousel {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 0.25rem;
+            margin-right: -1.5rem;
+            padding-right: 1.5rem;
+            scrollbar-width: none; 
+        }
+
+        .carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .card {
+            flex: 0 0 142px;
+            height: 162px;
+            background: #EFEFEF;
+            border-radius: 0.55rem;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            text-align: left;
+            font-family: inherit;
+            color: inherit;
+            scroll-snap-align: start;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .card.bordered {
+            background: #FFFFFF;
+            border-color: #B5B5B5;
+        }
+
+        .card.success {
+            background: #C2E1B1;
+        }
+
+        .card.danger {
+            background: #FDA8A6;
+        }
+
+        /* Espaço reservado com o tamanho exato do cartão e a frase centrada */
+        .card.placeholder {
+            background: transparent;
+            border: 1px dashed #E0E0E0;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #777777;
+            font-style: italic;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .card-title {
+            font-size: 0.78rem;
+            font-weight: 400;
+            margin-bottom: 0.2rem;
+        }
+
+        .card-title.muted {
+            color: #BDBDBD;
+        }
+
+        .card-desc {
+            font-size: 0.45rem;
+            color: #000000;
+            line-height: 1.2;
+        }
+
+        .card-desc.muted {
+            color: #BDBDBD;
+        }
+
+        .card-footer {
+            font-size: 0.45rem;
+            color: #000000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation / Header -->
+    <header class="header">
+        <button class="header-btn" type="button" aria-label="Back">
+            <img src="back.svg" alt="Back">
+        </button>
+        <button class="header-btn" type="button" aria-label="Logo">
+            <img src="logo.svg" alt="Logo">
+        </button>
+        <button class="header-btn" type="button" aria-label="Account">
+            <img src="account.svg" alt="Account">
+        </button>
+    </header>   
+
+    <main class="main-container">
+        
+        <h1 class="section-title" style="align-self: center;">TOPICS TO DEBATE</h1>
+        <div class="topics-container">
+            <button class="topic-btn locked" type="button" disabled>Workshops and Skills <svg class="lock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg></button>
+            <button class="topic-btn" type="button">Study Spaces</button>
+            <button class="topic-btn locked" type="button" disabled>Canteens and Food <svg class="lock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg></button>
+            <button class="topic-btn locked" type="button" disabled>Sports and Culture <svg class="lock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg></button>
+            <button class="topic-btn locked" type="button" disabled>Academic Life <svg class="lock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg></button>
+            <button class="topic-btn" type="button">Student Well-Being</button>
+            <button class="topic-btn locked" type="button" disabled>Events and Traditions <svg class="lock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg></button>
+            <button class="topic-btn locked" type="button" disabled>Campus Mobility <svg class="lock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg></button>
+        </div>
+
+        <h1 class="section-title" style="margin-top: 1.25rem;">ACTIVITY</h1>
+
+        <!-- Proposals to Support -->
+        <section class="carousel-section">
+            <h2 class="section-subtitle">PROPOSALS <span>TO SUPPORT</span></h2>
+            <div id="support-carousel" class="carousel"></div>
+        </section>
+
+        <!-- Accepted Proposals -->
+        <section class="carousel-section">
+            <h2 class="section-subtitle"><span>ACCEPTED</span> PROPOSALS (on voting...)</h2>
+            <div id="accepted-carousel" class="carousel"></div>
+        </section>
+
+        <!-- Confirmed Decision -->
+        <section class="carousel-section">
+            <h2 class="section-subtitle"><span>CONFIRMED</span> DECISION</h2>
+            <div id="confirmed-carousel" class="carousel"></div>
+        </section>
+
+        <!-- Cancelled & Rejected Proposals -->
+        <section class="carousel-section">
+            <h2 class="section-subtitle"><span>CANCELLED</span> & <span>REJECTED</span> PROPOSALS</h2>
+            <div id="cancelled-carousel" class="carousel"></div>
+        </section>
+
+    </main>
+
+    <script>
+        async function loadHomePageData() {
+            try {
+                const response = await fetch('default_values.json');
+                const data = await response.json();
+                const hp = data.home_page;
+
+                // 1. Proposals to Support
+                populateCarousel('support-carousel', hp.proposals_to_support || [], card => {
+                    return `<button type="button" class="card bordered">
+                        <div>
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-desc">${card.small_description}</div>
+                        </div>
+                        <div class="card-footer">${card.deadline}</div>
+                    </button>`;
+                });
+
+                // 2. Accepted Proposals
+                populateCarousel('accepted-carousel', hp.accepted_proposals, card => {
+                    return `<button type="button" class="card">
+                        <div>
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-desc">${card.small_description}</div>
+                        </div>
+                        <div class="card-footer">${card.deadline}</div>
+                    </button>`;
+                });
+
+                // 3. Confirmed Decisions
+                populateCarousel('confirmed-carousel', hp.confirmed_decisions, card => {
+                    return `<button type="button" class="card success">
+                        <div>
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-desc">${card.small_description}</div>
+                        </div>
+                    </button>`;
+                });
+
+                // 4. Cancelled & Rejected
+                populateCarousel('cancelled-carousel', hp.cancelled_rejected_proposals, card => {
+                    const isRejected = card.state === "rejected";
+                    const cardClass = isRejected ? "card danger" : "card";
+                    const titleClass = isRejected ? "card-title" : "card-title muted";
+                    const descClass = isRejected ? "card-desc" : "card-desc muted";
+
+                    return `<button type="button" class="${cardClass}">
+                        <div>
+                            <div class="${titleClass}">${card.title}</div>
+                            <div class="${descClass}">${card.small_description}</div>
+                        </div>
+                    </button>`;
+                });
+
+            } catch (error) {
+                console.error("Erro ao carregar o JSON:", error);
+            }
+        }
+
+        function populateCarousel(containerId, items, htmlTemplateFn) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+
+            if (!items || items.length === 0) {
+                // Mantém o espaço exato do cartão com a frase centrada lá dentro
+                container.innerHTML = `<div class="card placeholder">No current proposals</div>`;
+                return;
+            }
+
+            items.forEach(item => {
+                container.innerHTML += htmlTemplateFn(item);
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", loadHomePageData);
+    </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Details</title>
+    <style>
+        /* Reset e Configuração Global */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: black;
+            overflow: hidden; /* Previne scroll duplo no body */
+        }
+
+        /* Contentor Principal (Proporção de Telemóvel) */
+        .proposal-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 410px;
+            height: 100vh;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+        }
+
+       /* Header fixo no topo */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 410px;
+            padding: 1rem 1.5rem;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffffff;
+            z-index: 100;
+        }
+
+        /* Botões do header */
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .header-btn img {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+        }
+        
+        /* Conteúdo Principal Scrollável */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            padding-top: 5rem;
+            padding-bottom: 6rem;
+        }
+
+        /* Título da Proposta */
+        .proposal-title {
+            font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        /* Informações do Autor e Tópico */
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 0.75rem;
+            color: black;
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .author-row-details {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .author-avatar {
+            width: 1.15rem;
+            height: 1.15rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Votos e Tópico */
+        .topic-and-votes {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            gap: 0.4rem;
+        }
+
+        .topic-name {
+            font-size: 0.75rem;
+        }
+
+        .votes-count {
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .votes-count strong {
+            font-weight: 700;
+        }
+
+        /* Secção de Descrição e Caixa Cinzenta */
+        .description-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .section-heading {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .description-box {
+            width: 100%;
+            height: 33rem;
+            background: #EEEEEE;
+            border-radius: 0.3rem;
+            padding: 1rem;
+        }
+
+        /* Footer Fixo em Baixo com o Botão VOTE */
+        .footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            box-shadow: 0 -0.2rem 0.5rem rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        /* Botão Vote */
+        .vote-btn {
+            background: #78C056;
+            border: 2px solid #78C056;
+            color: black;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.15rem;
+            padding: 0.4rem 1.5rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+
+        .vote-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .vote-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="proposal-container">
+    <!-- Top Navigation / Header -->
+    <header class="header">
+        <button class="header-btn" type="button" aria-label="Back">
+            <img src="back.svg" alt="Back">
+        </button>
+        <button class="header-btn" type="button" aria-label="Logo">
+            <img src="logo.svg" alt="Logo">
+        </button>
+        <button class="header-btn" type="button" aria-label="Account">
+            <img src="account.svg" alt="Account">
+        </button>
+    </header>   
+
+    <!-- Conteúdo Principal Scrollável -->
+    <main class="content">
+        <h1 class="proposal-title">PROPOSAL TITLE</h1>
+
+        <!-- Linha de Metadados (Autor, Entidades e Votos/Tópico) -->
+        <div class="meta-row">
+            <div class="author-info">
+                <span>Author: Entities</span>
+                <div class="author-row-details">
+                    <div class="author-avatar"></div>
+                    <span>Anonymous</span>
+                </div>
+            </div>
+            <div class="topic-and-votes">
+                <span class="topic-name">Topic where it belongs</span>
+                <div class="votes-count">
+                    <strong>5</strong> votes in favor<br>
+                    <strong>2</strong> votes against
+                </div>
+            </div>
+        </div>
+
+        <!-- Descrição e Caixa -->
+        <div class="description-section">
+            <h2 class="section-heading">Description</h2>
+            <div class="description-box"></div>
+        </div>
+    </main>
+
+    <!-- Footer Fixo com Botão VOTE -->
+    <footer class="footer">
+        <button type="button" class="vote-btn">VOTE</button>
+    </footer>
+</div>
+
+</body>
+</html>
+```[cite: 4]

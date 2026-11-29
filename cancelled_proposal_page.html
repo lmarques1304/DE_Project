@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancelled Proposal</title>
+    <style>
+        /* Reset e Configuração Global */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: black;
+            overflow: hidden;
+        }
+
+        /* Contentor Principal (Proporção de Telemóvel) */
+        .proposal-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 410px;
+            height: 100vh;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+        }
+
+        /* Header fixo no topo */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 410px;
+            padding: 1rem 1.5rem;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffffff;
+            z-index: 100;
+        }
+
+        /* Botões do header */
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .header-btn img {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+        }
+        
+        
+        /* Conteúdo Principal Scrollável sem barra de scroll */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            padding-top: 5rem;
+            padding-bottom: 2rem;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* Internet Explorer 10+ */
+        }
+
+        .content::-webkit-scrollbar {
+            display: none; /* Chrome, Safari e Opera */
+        }
+
+        /* Texto esmaecido (cor cinzenta da imagem) */
+        .muted-text {
+            color: rgba(196.15, 196.15, 196.15, 0.55);
+        }
+
+        /* Título da Proposta */
+        .proposal-title {
+            font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        /* Informações do Autor e Tópico */
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 0.75rem;
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .author-row-details {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .author-avatar {
+            width: 1.15rem;
+            height: 1.15rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .topic-and-votes {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            gap: 0.4rem;
+        }
+
+        .topic-name {
+            font-size: 0.75rem;
+        }
+
+        .votes-count {
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .votes-count strong {
+            font-weight: 700;
+        }
+
+        /* Secção da Caixa com Estado Cancelado */
+        .description-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .section-heading {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .description-box {
+            position: relative;
+            width: 100%;
+            height: 33rem;
+            background: rgba(237.84, 237.84, 237.84, 0.24);
+            border-radius: 0.3rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        /* Texto de Proposta Cancelada */
+        .cancelled-title {
+            color: black;
+            font-size: 2.25rem;
+            font-weight: 600;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .cancelled-subtitle {
+            color: black;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+    </style>
+</head>
+<body>
+
+<div class="proposal-container">
+    <!-- Top Navigation / Header -->
+    <header class="header">
+        <button class="header-btn" type="button" aria-label="Back">
+            <img src="back.svg" alt="Back">
+        </button>
+        <button class="header-btn" type="button" aria-label="Logo">
+            <img src="logo.svg" alt="Logo">
+        </button>
+        <button class="header-btn" type="button" aria-label="Account">
+            <img src="account.svg" alt="Account">
+        </button>
+    </header>   
+
+
+    <!-- Conteúdo Principal Scrollável -->
+    <main class="content">
+        <h1 class="proposal-title muted-text">PROPOSAL TITLE</h1>
+
+        <!-- Linha de Metadados -->
+        <div class="meta-row muted-text">
+            <div class="author-info">
+                <span>Author: Entities</span>
+                <div class="author-row-details">
+                    <div class="author-avatar"></div>
+                    <span>Anonymous</span>
+                </div>
+            </div>
+            <div class="topic-and-votes">
+                <span class="topic-name">Topic where it belongs</span>
+                <div class="votes-count">
+                    <strong>10</strong> votes in favor<br>
+                    <strong>50</strong> votes against
+                </div>
+            </div>
+        </div>
+
+        <!-- Descrição e Caixa com o Estado Cancelado -->
+        <div class="description-section">
+            <h2 class="section-heading muted-text">Description</h2>
+            <div class="description-box">
+                <div class="cancelled-title">
+                    CANCELLED<br>PROPOSAL
+                </div>
+                <div class="cancelled-subtitle">
+                    (didn’t get enough votes in favor)
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
+```[cite: 7]
