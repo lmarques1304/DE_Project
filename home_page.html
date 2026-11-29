@@ -281,7 +281,7 @@
 
                 // 1. Proposals to Support -> support_pag.html
                 populateCarousel('support-carousel', hp.proposals_to_support || [], card => {
-                    return `<button type="button" class="card bordered" onclick="window.location.href='support_pag.html'">
+                    return `<button type="button" class="card bordered" onclick="window.location.href='support_page.html'">
                         <div>
                             <div class="card-title">${card.title}</div>
                             <div class="card-desc">${card.small_description}</div>
@@ -311,14 +311,13 @@
                     </button>`;
                 });
 
-                // 4. Cancelled & Rejected Proposals -> rejected_proposal_page.html (se vermelho) / cancelled_proposal_page.html (senao)
+                // 4. Cancelled & Rejected Proposals
                 populateCarousel('cancelled-carousel', hp.cancelled_rejected_proposals, card => {
                     const isRejected = card.state === "rejected";
                     const cardClass = isRejected ? "card danger" : "card";
                     const titleClass = isRejected ? "card-title" : "card-title muted";
                     const descClass = isRejected ? "card-desc" : "card-desc muted";
                     
-                    // Define o destino dependendo se é rejeitado (vermelho) ou cancelado
                     const targetPage = isRejected ? 'rejected_proposal_page.html' : 'cancelled_proposal_page.html';
 
                     return `<button type="button" class="${cardClass}" onclick="window.location.href='${targetPage}'">

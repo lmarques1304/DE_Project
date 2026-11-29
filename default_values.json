@@ -1,5 +1,18 @@
 {
     "home_page": {
+        "proposals_to_support": [
+            {
+                "id": 2,
+                "title": "Advanced InDesign Training",
+                "author": "Sónia Matias",
+                "entities": "NEI, AAC",
+                "topic": "Workshops and Skills",
+                "small_description": "Hands-on data analysis session using spreadsheets.",
+                "big_description": "This workshop covers advanced formula management, pivot tables, and macros to empower students with essential data manipulation skills for academic and professional success.",
+                "deadline": "Ends in 2 days - 21 november",
+                "supportes": 19
+            }
+        ],
         "accepted_proposals": [
             {
                 "id": 3,
