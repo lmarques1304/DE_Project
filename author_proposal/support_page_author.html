@@ -255,16 +255,21 @@
 
     <!-- Footer Fixo com Comentários e Editar Proposta -->
     <footer class="footer">
-        <button type="button" class="comments-tab">COMMENTS</button>
+        <button type="button" class="comments-tab" id="commentsBtn">COMMENTS</button>
         <button type="button" class="change-proposal-btn" id="changeProposalBtn">CHANGE PROPOSAL</button>
     </footer>
 </div>
 
 <script>
-    const changeProposalBtn = document.getElementById('changeProposalBtn');
+    // Redirecionamento para a página de comentários
+    const commentsBtn = document.getElementById('commentsBtn');
+    commentsBtn.addEventListener('click', function() {
+        window.location.href = 'comment_page_author.html';
+    });
 
+    // Redirecionamento para a página de alteração da proposta
+    const changeProposalBtn = document.getElementById('changeProposalBtn');
     changeProposalBtn.addEventListener('click', function() {
-        // Redireciona para a página change_proposal_page.html
         window.location.href = 'change_proposal_page.html';
     });
 </script>
