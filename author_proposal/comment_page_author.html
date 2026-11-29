@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Comments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset e Layout Principal */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            overflow: hidden;
+        }
+
+        .debate-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 410px;
+            height: 100vh;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+        }
+
+       
+        /* Header fixo no topo */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 410px;
+            padding: 1rem 1.5rem;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffffff;
+            z-index: 100;
+        }
+
+        /* Botões do header */
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .header-btn img {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+        }
+
+
+        /* Conteúdo Principal */
+        .content {
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding-top: 5rem;
+            padding-bottom: 2rem; /* Removido o espaço reservado para o footer */
+            height: 100vh;
+        }
+
+        .theme-title {
+            font-size: 2rem;
+            font-weight: 400;
+            color: black;
+            flex-shrink: 0;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        /* Linha de Metadados (Autor e Tópico) */
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: black;
+            flex-shrink: 0;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .author-avatar-small {
+            width: 1.15rem;
+            height: 1.15rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .topic-name {
+            font-size: 0.75rem;
+            text-align: right;
+        }
+
+        /* Botão / Badge Most Liked Messages */
+        .most-liked-badge {
+            background-color: #78C056;
+            color: black;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.3rem;
+            display: inline-block;
+            align-self: flex-start;
+            flex-shrink: 0;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Lista de Mensagens com Scroll Independente */
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 0.2rem;
+            scrollbar-width: none;
+        }
+
+        .messages-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .message-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .avatar {
+            width: 1.75rem;
+            height: 1.75rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .username {
+            font-size: 0.9rem;
+            color: black;
+        }
+
+        .likes {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .heart {
+            width: 1rem;
+            height: 0.9rem;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .message-body {
+            width: 100%;
+            min-height: 3.2rem;
+            background: #EEEEEE;
+            border-radius: 0.3rem;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            color: #333333;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        /* Estilos do Pop-up / Modal */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            width: 100%;
+            max-width: 350px;
+            max-height: 80vh;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: black;
+        }
+
+        .close-modal-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: black;
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 60vh;
+            scrollbar-width: none;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="debate-container">
+       <!-- Top Navigation / Header -->
+        <header class="header">
+            <button class="header-btn" type="button" aria-label="Back">
+                <img src="../back.svg" alt="Back">
+            </button>
+            <button class="header-btn" type="button" aria-label="Logo">
+                <img src="../logo.svg" alt="Logo">
+            </button>
+            <button class="header-btn" type="button" aria-label="Account">
+                <img src="../account.svg" alt="Account">
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="content">
+            <h1 class="theme-title" id="themeTitle">PROPOSAL TITLE</h1>
+
+            <div class="meta-row">
+                <div class="author-info">
+                    <span>Author:</span>
+                    <div class="author-avatar-small"></div>
+                    <span style="font-weight: 600;">Anonymous</span>
+                </div>
+                <span class="topic-name">Topic where it belongs</span>
+            </div>
+
+            <!-- Botão para abrir o pop-up -->
+            <button type="button" class="most-liked-badge" id="openMostLikedBtn">MOST LIKED MESSAGES</button>
+
+            <!-- Lista de Mensagens do Debate -->
+            <div class="messages-list" id="debateMessagesList"></div>
+        </main>
+
+        <!-- Pop-up Most Liked Messages -->
+        <div class="modal-overlay" id="mostLikedModal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2 class="modal-title">MOST LIKED MESSAGES</h2>
+                    <button type="button" class="close-modal-btn" id="closeMostLikedBtn" aria-label="Close">✕</button>
+                </div>
+
+                <div class="modal-body" id="mostLikedMessagesList">
+                    <!-- Mensagens mais curtidas injetadas via JSON -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função auxiliar para criar um cartão de mensagem com os corações pretos corretos
+        function createMessageCard(author, likes, text) {
+            const article = document.createElement('article');
+            article.className = 'message-card';
+            article.innerHTML = `
+                <div class="message-header">
+                    <div class="user-info">
+                        <div class="avatar"></div>
+                        <span class="username">${author}</span>
+                    </div>
+                    <div class="likes">
+                        <span class="like-count">${likes}</span>
+                        <img src="../heart_black.svg" alt="Heart" class="heart">
+                    </div>
+                </div>
+                <div class="message-body"></div>
+            `;
+            article.querySelector('.message-body').textContent = text;
+            return article;
+        }
+
+        // Carregar dados dinâmicos do JSON
+        async function loadDebateData() {
+            try {
+                const response = await fetch('../default_values.json');
+                const data = await response.json();
+                const debatePage = data.debate_page;
+
+                // Preencher título se existir no JSON
+                if (debatePage.theme_title) {
+                    document.getElementById('themeTitle').textContent = debatePage.theme_title;
+                }
+
+                // 1. Preencher a lista de mensagens do debate
+                const debateListContainer = document.getElementById('debateMessagesList');
+                debateListContainer.innerHTML = '';
+                if (debatePage.debate_messages) {
+                    debatePage.debate_messages.forEach(msg => {
+                        debateListContainer.appendChild(createMessageCard(msg.author, msg.likes, msg.text));
+                    });
+                }
+
+                // 2. Preencher a lista do pop-up (Most Liked Messages)
+                const mostLikedContainer = document.getElementById('mostLikedMessagesList');
+                mostLikedContainer.innerHTML = '';
+                if (debatePage.most_liked_messages) {
+                    debatePage.most_liked_messages.forEach(msg => {
+                        mostLikedContainer.appendChild(createMessageCard(msg.author, msg.likes, msg.text));
+                    });
+                }
+
+            } catch (error) {
+                console.error("Erro ao carregar os dados de debate:", error);
+            }
+        }
+
+        // Lógica para abrir e fechar o Pop-up
+        const openModalBtn = document.getElementById('openMostLikedBtn');
+        const closeModalBtn = document.getElementById('closeMostLikedBtn');
+        const modal = document.getElementById('mostLikedModal');
+
+        openModalBtn.addEventListener('click', () => {
+            modal.classList.add('open');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.remove('open');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('open');
+            }
+        });
+
+        // Executar carregamento ao abrir a página
+        document.addEventListener("DOMContentLoaded", loadDebateData);
+    </script>
+
+</body>
+
+</html>
