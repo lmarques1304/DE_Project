@@ -159,10 +159,20 @@
 
         <!-- Botões de Ação -->
         <div class="actions-row">
-            <button type="button" class="btn">Create account</button>
-            <button type="button" class="btn">Login</button>
+            <button type="button" id="btn-create" class="btn">Create account</button>
+            <button type="button" id="btn-login" class="btn">Login</button>
         </div>
     </div>
+
+    <script>
+        // Seleciona ambos os botões e adiciona um evento de clique para redirecionar
+        const redirectToHome = () => {
+            window.location.href = "home_page.html";
+        };
+
+        document.getElementById('btn-create').addEventListener('click', redirectToHome);
+        document.getElementById('btn-login').addEventListener('click', redirectToHome);
+    </script>
 
 </body>
 </html>
