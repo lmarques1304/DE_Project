@@ -33,7 +33,7 @@
             background: white;
         }
 
-       
+        
         /* Header fixo no topo */
         .header {
             display: flex;
@@ -50,7 +50,7 @@
             z-index: 100;
         }
 
-        /* Botões do header */
+       /* Botões do header */
         .header-btn {
             background: none;
             border: none;
@@ -63,7 +63,8 @@
             width: 2rem;
             height: 2rem;
         }
-                
+        
+        
         /* Conteúdo Principal Scrollável */
         .content {
             flex: 1;
@@ -83,11 +84,11 @@
             display: none;
         }
 
-        /* Título e Metadados da Proposta */
-        .proposal-header-section {
+        /* Cabeçalho da Página (Título + Botão Cancelar) */
+        .page-title-row {
             display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
+            justify-content: space-between;
+            align-items: flex-start;
         }
 
         .page-title {
@@ -96,65 +97,58 @@
             line-height: 1.1;
         }
 
-        .meta-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.85rem;
-            color: #000000;
+        .cancel-btn {
+            background: #C05656;
+            border: 2px solid #C05656;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.1s ease;
         }
 
-        .author-info {
+        .cancel-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .cancel-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Campos do Formulário */
+        .form-group {
             display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 0.4rem;
         }
 
-        .author-dot {
-            width: 0.65rem;
-            height: 0.65rem;
-            background: #D9D9D9;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .topic-info {
-            font-weight: 400;
-        }
-
-        /* Linha com a palavra Description e os supports alinhados à direita */
-        .desc-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-        }
-
         .form-label {
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             font-weight: 400;
         }
 
-        .supports-text {
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        .supports-text span {
-            font-weight: 700;
-        }
-
-        /* Caixa Cinzenta não editável (substitui a textarea) */
         .form-input {
             width: 100%;
             background: #D9D9D9;
+            border: none;
             border-radius: 0.3rem;
             padding: 0.75rem;
             font-family: 'Inter', sans-serif;
             font-size: 0.95rem;
             color: black;
-            overflow-y: auto;
-            word-break: break-word;
-            height: 20rem; /* Mantém a altura grande da caixa cinzenta */
+            resize: none;
+            outline: none;
+        }
+
+        .form-input.title-input {
+            height: 4.3rem;
+        }
+
+        .form-input.desc-input {
+            height: 20rem;
         }
 
         /* Footer Fixo em Baixo */
@@ -172,50 +166,52 @@
             z-index: 100;
         }
 
-        /* Botão COMMENTS com sublinhado verde */
-        .comments-btn {
-            background: none;
+        /* Grupo de Toggle (Anonymous / Public) */
+        .toggle-group {
+            display: flex;
+            background: #78C056;
+            padding: 0.2rem;
+            border-radius: 0.25rem;
+            gap: 0.2rem;
+            border: 2px solid #78C056;
+        }
+
+        .toggle-btn {
+            background: #78C056;
             border: none;
-            font-family: 'Inter', sans-serif;
-            font-size: 1.05rem;
-            font-weight: 600;
-            color: black;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.85rem;
+            border-radius: 0.2rem;
             cursor: pointer;
-            position: relative;
-            padding-bottom: 0.25rem;
+            color: black;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            transition: background 0.2s ease;
         }
 
-        .comments-btn::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 100%;
-            height: 2.5px;
-            background-color: #78C056;
-            border-radius: 2px;
+        .toggle-btn.active {
+            background: white;
         }
 
-        /* Botão CHANGE PROPOSAL */
-        .change-proposal-btn {
+        /* Botão UPDATE */
+        .update-btn {
             background: #78C056;
             border: 2px solid #78C056;
             color: black;
             font-family: 'Inter', sans-serif;
             font-size: 1rem;
             font-weight: 600;
-            padding: 0.4rem 0.9rem;
+            padding: 0.4rem 1rem;
             border-radius: 0.3rem;
             cursor: pointer;
             transition: filter 0.15s ease, transform 0.1s ease;
-            white-space: nowrap;
         }
 
-        .change-proposal-btn:hover {
+        .update-btn:hover {
             filter: brightness(0.95);
         }
 
-        .change-proposal-btn:active {
+        .update-btn:active {
             transform: scale(0.98);
         }
     </style>
@@ -234,39 +230,44 @@
         </button>
     </header>    
 
-    <!-- Conteúdo Principal -->
+    <!-- Conteúdo Principal Scrollável -->
     <main class="content">
-        <!-- Título e Metadados -->
-        <div class="proposal-header-section">
-            <h1 class="page-title">PROPOSAL TITLE</h1>
-            <div class="meta-row">
-                <div class="author-info">
-                    <span>Author:</span>
-                    <span class="author-dot"></span>
-                    <span>Anonymous</span>
-                </div>
-                <div class="topic-info">Topic where it belongs</div>
-            </div>
+        <div class="page-title-row">
+            <h1 class="page-title">CHANGE<br>PROPOSAL</h1>
+            <button type="button" style="color: black;" class="cancel-btn" onclick="history.back()">CANCEL</button>
         </div>
 
-        <!-- Descrição e Supports -->
         <div class="form-group">
-            <div class="desc-header-row">
-                <label class="form-label">Description</label>
-                <div class="supports-text"><span>24</span> supports</div>
-            </div>
-            <!-- Caixa Cinzenta de visualização (Não editável) -->
-            <div id="proposal-desc-display" class="form-input">Description content from create proposal will appear here...</div>
+            <label class="form-label" for="proposal-title">Title</label>
+            <textarea id="proposal-title" class="form-input title-input" placeholder=""></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="proposal-desc">Description</label>
+            <textarea id="proposal-desc" class="form-input desc-input" placeholder=""></textarea>
         </div>
     </main>
 
     <!-- Footer Fixo -->
     <footer class="footer">
-        <button type="button" class="comments-btn">COMMENTS</button>
-        <button type="button" class="change-proposal-btn">CHANGE PROPOSAL</button>
+        <div class="toggle-group">
+            <button class="toggle-btn active" type="button">ANONYMOUS</button>
+            <button class="toggle-btn" type="button">PUBLIC</button>
+        </div>
+        <button class="update-btn" type="button" onclick="history.back()">UPDATE</button>
     </footer>
 </div>
 
+<script>
+    // Lógica para alternar o estado do botão de Toggle (Anonymous / Public)
+    document.querySelectorAll('.toggle-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+
 </body>
 </html>
-```[cite: 1, 2, 3]
+```[cite: 4]
