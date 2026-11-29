@@ -61,7 +61,6 @@
             height: 2rem;
         }
 
-
         /* Conteúdo Principal Scrollável */
         .content {
             flex: 1;
@@ -72,7 +71,15 @@
             gap: 1rem;
             padding-top: 5rem; 
             padding-bottom: 6rem; /* Espaço para o botão Propose em baixo */
+            scrollbar-width: none;
         }
+
+        /* Remove a barra de scroll no Chrome, Safari e Edge */
+        .content::-webkit-scrollbar {
+            display: none;
+        }
+
+       
 
         .theme-title {
             font-size: 2rem;
@@ -363,7 +370,7 @@
 
     <!-- Footer Fixo com o Botão PROPOSE -->
     <footer class="footer-propose">
-        <button type="button" class="propose-btn">PROPOSE</button>
+        <button type="button" class="propose-btn" onclick="window.location.href='create_proposal_page.html'">PROPOSE</button>
     </footer>
 
     <!-- Pop-up Most Liked Messages -->
@@ -463,4 +470,3 @@
 
 </body>
 </html>
-```[cite: 3]
