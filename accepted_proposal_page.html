@@ -175,7 +175,7 @@
             z-index: 100;
         }
 
-        /* Botão Vote */
+        /* Botão Vote padrão */
         .vote-btn {
             background: #78C056;
             border: 2px solid #78C056;
@@ -196,7 +196,15 @@
             transform: scale(0.98);
         }
 
-        /* Estilos do Pop-up de Votação (Centralizado) */
+        /* Estilo para quando já votou (In Favor ou Against) */
+        .vote-btn.voted-in-favor,
+        .vote-btn.voted-against {
+            background: #C2E1B1;
+            border-color: #C2E1B1;
+            color: #555555;
+        }
+
+        /* Estlos do Pop-up de Votação (Centralizado) */
         .vote-popup-overlay {
             position: fixed;
             top: 0;
@@ -327,7 +335,7 @@
 
     <!-- Footer Fixo com Botão VOTE -->
     <footer class="footer">
-        <button type="button" class="vote-btn" id="openVotePopup">VOTE</button>
+        <button type="button" class="vote-btn" id="voteActionBtn">VOTE</button>
     </footer>
 </div>
 
@@ -348,13 +356,17 @@
 </div>
 
 <script>
-    const voteBtn = document.getElementById('openVotePopup');
+    const voteActionBtn = document.getElementById('voteActionBtn');
     const popupOverlay = document.getElementById('votePopupOverlay');
     const closeBtn = document.getElementById('closeVotePopup');
+    const voteInFavorBtn = document.getElementById('voteInFavor');
+    const voteAgainstBtn = document.getElementById('voteAgainst');
 
-    // Abrir o pop-up
-    voteBtn.addEventListener('click', () => {
-        popupOverlay.classList.add('active');
+    // Abrir o pop-up apenas se ainda não tiver votado
+    voteActionBtn.addEventListener('click', () => {
+        if (!voteActionBtn.classList.contains('voted-in-favor') && !voteActionBtn.classList.contains('voted-against')) {
+            popupOverlay.classList.add('active');
+        }
     });
 
     // Fechar com o botão 'X'
@@ -368,8 +380,22 @@
             popupOverlay.classList.remove('active');
         }
     });
+
+    // Ação de votar "In Favor"
+    voteInFavorBtn.addEventListener('click', () => {
+        voteActionBtn.textContent = "VOTED - IN FAVOR";
+        voteActionBtn.classList.add('voted-in-favor');
+        popupOverlay.classList.remove('active');
+    });
+
+    // Ação de votar "Against"
+    voteAgainstBtn.addEventListener('click', () => {
+        voteActionBtn.textContent = "VOTED - AGAINST";
+        voteActionBtn.classList.add('voted-against');
+        popupOverlay.classList.remove('active');
+    });
 </script>
 
 </body>
 </html>
-```[cite: 4]
+```[cite: 4, 5, 6]
