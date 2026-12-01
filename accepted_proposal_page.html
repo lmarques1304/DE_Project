@@ -63,7 +63,7 @@
             height: 2rem;
         }
         
-        /* Conteúdo Principal Scrollável */
+        /* Conteúdo Principal Scrollável mas sem barra visível */
         .content {
             flex: 1;
             overflow-y: auto;
@@ -73,6 +73,12 @@
             gap: 1.25rem;
             padding-top: 5rem;
             padding-bottom: 6rem;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* Internet Explorer 10+ */
+        }
+
+        .content::-webkit-scrollbar {
+            display: none; /* Chrome, Safari e Opera */
         }
 
         /* Título da Proposta */
@@ -159,6 +165,7 @@
             bottom: 0;
             left: 0;
             width: 100%;
+            max-width: 410px;
             background: white;
             padding: 1rem 1.5rem;
             display: flex;
@@ -187,6 +194,89 @@
 
         .vote-btn:active {
             transform: scale(0.98);
+        }
+
+        /* Estilos do Pop-up de Votação (Centralizado) */
+        .vote-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .vote-popup-overlay.active {
+            display: flex;
+        }
+
+        .vote-popup-card {
+            width: 90%;
+            max-width: 360px;
+            background: #ffffff;
+            border: 1px solid black;
+            border-radius: 0.6rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+            box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.15);
+        }
+
+        .vote-popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .vote-popup-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: black;
+            text-transform: uppercase;
+        }
+
+        .vote-popup-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: black;
+        }
+
+        .vote-popup-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .popup-action-btn {
+            flex: 1;
+            padding: 0.6rem 0.5rem;
+            border: none;
+            border-radius: 0.35rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .popup-action-btn.in-favor {
+            background: #78C056;
+            color: black;
+        }
+
+        .popup-action-btn.against {
+            background: #D96B6B;
+            color: black;
         }
     </style>
 </head>
@@ -237,9 +327,48 @@
 
     <!-- Footer Fixo com Botão VOTE -->
     <footer class="footer">
-        <button type="button" class="vote-btn">VOTE</button>
+        <button type="button" class="vote-btn" id="openVotePopup">VOTE</button>
     </footer>
 </div>
+
+<!-- Pop-up de Votação (Centralizado) -->
+<div class="vote-popup-overlay" id="votePopupOverlay">
+    <div class="vote-popup-card">
+        <div class="vote-popup-header">
+            <div class="vote-popup-title">
+                YOU ARE VOTING<br>ON THIS PROPOSAL
+            </div>
+            <button class="vote-popup-close" id="closeVotePopup">&times;</button>
+        </div>
+        <div class="vote-popup-actions">
+            <button type="button" class="popup-action-btn in-favor" id="voteInFavor">IN FAVOR</button>
+            <button type="button" class="popup-action-btn against" id="voteAgainst">AGAINST</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const voteBtn = document.getElementById('openVotePopup');
+    const popupOverlay = document.getElementById('votePopupOverlay');
+    const closeBtn = document.getElementById('closeVotePopup');
+
+    // Abrir o pop-up
+    voteBtn.addEventListener('click', () => {
+        popupOverlay.classList.add('active');
+    });
+
+    // Fechar com o botão 'X'
+    closeBtn.addEventListener('click', () => {
+        popupOverlay.classList.remove('active');
+    });
+
+    // Fechar ao clicar fora do cartão (no fundo escuro)
+    popupOverlay.addEventListener('click', (e) => {
+        if (e.target === popupOverlay) {
+            popupOverlay.classList.remove('active');
+        }
+    });
+</script>
 
 </body>
 </html>
