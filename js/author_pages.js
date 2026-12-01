@@ -731,11 +731,6 @@
             }
 
             renderMetadata(proposal);
-
-            setText(
-                ".waiting-title",
-                "WAITING FOR APPROVAL"
-            );
         });
     }
 

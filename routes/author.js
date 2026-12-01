@@ -33,6 +33,54 @@ function requireStudent(req, res, next) {
     next();
 }
 
+router.get("/my-proposals", requireStudent, (req, res) => {
+    const now = Math.floor(Date.now() / 1000);
+
+    refreshLifecycle(now);
+
+    const proposals = db.prepare(`
+        SELECT
+            p.id,
+            p.title,
+            p.status,
+            p.current_version,
+            p.created_at,
+            p.updated_at,
+            p.support_deadline,
+            p.support_threshold,
+            p.voting_deadline,
+            p.quorum,
+            p.closed_at,
+            t.name AS topic,
+            (
+                SELECT COUNT(*)
+                FROM proposal_supports s
+                WHERE s.proposal_id = p.id
+            ) AS supports,
+            (
+                SELECT COUNT(*)
+                FROM votes v
+                WHERE v.proposal_id = p.id
+                AND v.vote = 'yes'
+            ) AS votes_in_favor,
+            (
+                SELECT COUNT(*)
+                FROM votes v
+                WHERE v.proposal_id = p.id
+                AND v.vote = 'no'
+            ) AS votes_against
+        FROM proposals p
+        JOIN topics t ON t.id = p.topic_id
+        WHERE p.author_id = ?
+        ORDER BY p.created_at DESC, p.id DESC
+    `).all(req.user.id);
+
+    res.json({
+        proposals,
+        now
+    });
+});
+
 router.get("/notifications", requireStudent, (req, res) => {
     const notifications = db.prepare(`
         SELECT
