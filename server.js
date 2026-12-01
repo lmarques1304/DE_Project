@@ -5,6 +5,7 @@ const session = require("express-session");
 const path = require("path");
 
 const db = require("./database/database");
+const createTursoClient = require("./database/turso");
 
 require("./database/migrate_comments");
 
@@ -181,6 +182,29 @@ setInterval(() => {
         );
     }
 }, 1000).unref();
+
+async function testTursoConnection() {
+    let turso;
+
+    try {
+        turso = createTursoClient();
+
+        await turso.execute("SELECT 1");
+
+        console.log("Turso connection successful.");
+    } catch (error) {
+        console.error(
+            "Turso connection failed:",
+            error.code || "Unknown error"
+        );
+    } finally {
+        if (turso) {
+            turso.close();
+        }
+    }
+}
+
+testTursoConnection();
 
 app.listen(PORT, "0.0.0.0", () => {
     console.log(
