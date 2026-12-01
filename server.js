@@ -5,6 +5,8 @@ const session = require("express-session");
 const path = require("path");
 
 const db = require("./database/database");
+const createTursoClient = require("./database/turso");
+const initializeTurso = require("./database/initialize_turso");
 
 require("./database/migrate_comments");
 
@@ -182,8 +184,33 @@ setInterval(() => {
     }
 }, 1000).unref();
 
-app.listen(PORT, "127.0.0.1", () => {
+async function initializeTursoDatabase() {
+    let turso;
+
+    try {
+        turso = createTursoClient();
+
+        await turso.execute("SELECT 1");
+
+        console.log("Turso connection successful.");
+
+        await initializeTurso(turso);
+    } catch (error) {
+        console.error(
+            "Turso initialization failed:",
+            error.code || "Initialization error"
+        );
+    } finally {
+        if (turso) {
+            turso.close();
+        }
+    }
+}
+
+initializeTursoDatabase();
+
+app.listen(PORT, "0.0.0.0", () => {
     console.log(
-        `Instant Democracy running at http://localhost:${PORT}`
+        `Instant Democracy running on port ${PORT}`
     );
 });
