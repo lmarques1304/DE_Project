@@ -272,22 +272,35 @@
 </div>
 
 <script>
+   
     // Lógica do botão Support
     const supportBtn = document.getElementById('supportBtn');
     const supportsNumberElem = document.getElementById('supportsNumber');
+    const supportsNeededValue = 50; // Podes alterar para o valor que precisares
 
     supportBtn.addEventListener('click', function() {
         let currentSupports = parseInt(supportsNumberElem.textContent);
         const isSupported = this.classList.contains('supported');
 
         if (isSupported) {
+            // Se já estava suportado, remove o suporte (decrementa)
             this.classList.remove('supported');
             this.textContent = "SUPPORT";
             supportsNumberElem.textContent = currentSupports - 1;
         } else {
+            // Adiciona o suporte (incrementa)
             this.classList.add('supported');
             this.textContent = "SUPPORTED";
-            supportsNumberElem.textContent = currentSupports + 1;
+            let newSupports = currentSupports + 1;
+            supportsNumberElem.textContent = newSupports;
+
+            // Verifica se atingiu ou ultrapassou o objetivo de suportes necessários
+            if (newSupports >= supportsNeededValue) {
+                // Pequeno atraso opcional (ex: 300ms) para o utilizador ver o botão a mudar para "SUPPORTED" antes de mudar de página
+                setTimeout(() => {
+                    window.location.href = 'waiting_for_approval_page.html';
+                }, 300);
+            }
         }
     });
 
@@ -300,4 +313,3 @@
 
 </body>
 </html>
-```[cite: 7]
