@@ -6,6 +6,7 @@ const path = require("path");
 
 const db = require("./database/database");
 const createTursoClient = require("./database/turso");
+const initializeTurso = require("./database/initialize_turso");
 
 require("./database/migrate_comments");
 
@@ -183,7 +184,7 @@ setInterval(() => {
     }
 }, 1000).unref();
 
-async function testTursoConnection() {
+async function initializeTursoDatabase() {
     let turso;
 
     try {
@@ -192,10 +193,12 @@ async function testTursoConnection() {
         await turso.execute("SELECT 1");
 
         console.log("Turso connection successful.");
+
+        await initializeTurso(turso);
     } catch (error) {
         console.error(
-            "Turso connection failed:",
-            error.code || "Unknown error"
+            "Turso initialization failed:",
+            error.code || "Initialization error"
         );
     } finally {
         if (turso) {
@@ -204,7 +207,7 @@ async function testTursoConnection() {
     }
 }
 
-testTursoConnection();
+initializeTursoDatabase();
 
 app.listen(PORT, "0.0.0.0", () => {
     console.log(
