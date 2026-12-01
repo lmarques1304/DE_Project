@@ -24,6 +24,65 @@
     let replyTo = null;
     let busy = false;
     let previousSignature = "";
+    let loading = false;
+    let revision = 0;
+    let serverTime = 0;
+    let synchronizedAt = 0;
+    let nextPollAt = 0;
+    let deadlineRequested = false;
+    let timer = null;
+    let redirecting = false;
+
+    const ACTIVE_INTERVAL = 3000;
+    const FINISHED_INTERVAL = 10000;
+
+    function getPollInterval() {
+        return currentData?.phase === "finished"
+            ? FINISHED_INTERVAL
+            : ACTIVE_INTERVAL;
+    }
+
+    function getCurrentTime() {
+        return serverTime + Math.floor(
+            (performance.now() - synchronizedAt) / 1000
+        );
+    }
+
+    function scheduleNextPoll() {
+        nextPollAt = performance.now() + getPollInterval();
+    }
+
+    function beginAction() {
+        busy = true;
+        revision++;
+        updateControls();
+    }
+
+    function endAction() {
+        busy = false;
+        updateControls();
+    }
+
+    function updateControls() {
+        const restricted = Boolean(
+            currentData?.viewer &&
+            currentData.viewer.role !== "student"
+        );
+
+        if (sendButton) {
+            sendButton.disabled =
+                busy ||
+                currentData?.phase !== "active" ||
+                restricted;
+        }
+
+        if (proposeButton) {
+            proposeButton.disabled =
+                busy ||
+                currentData?.phase !== "finished" ||
+                restricted;
+        }
+    }
 
     if (typeof window.loadDebateData === "function") {
         document.removeEventListener(
@@ -112,19 +171,49 @@
 
     function renderTitle(data) {
         title.textContent = data.topic.name.toUpperCase();
+        timer = null;
 
         if (data.phase === "active") {
-            const timer = document.createElement("small");
-
-            timer.textContent = `Ends in ${formatRemaining(
-                data.topic.debate_ends_at,
-                data.now
-            )}`;
+            timer = document.createElement("small");
 
             title.append(
                 document.createElement("br"),
                 timer
             );
+
+            updateTimer();
+        }
+    }
+
+    function updateTimer() {
+        if (!timer || !currentData) return;
+
+        const text = `Ends in ${formatRemaining(
+            currentData.topic.debate_ends_at,
+            getCurrentTime()
+        )}`;
+
+        if (timer.textContent !== text) {
+            timer.textContent = text;
+        }
+    }
+
+    function tick() {
+        if (document.hidden || redirecting) return;
+
+        updateTimer();
+
+        if (busy || loading) return;
+
+        const deadlineReached =
+            currentData?.phase === "active" &&
+            getCurrentTime() >= currentData.topic.debate_ends_at;
+
+        if (deadlineReached && !deadlineRequested) {
+            deadlineRequested = true;
+            refreshDebate();
+        } else if (performance.now() >= nextPollAt) {
+            refreshDebate();
         }
     }
 
@@ -154,6 +243,7 @@
 
     function selectReply(message) {
         if (
+            busy ||
             !messageInput ||
             !currentData ||
             currentData.phase !== "active" ||
@@ -339,10 +429,19 @@
         mostLikedList.scrollTop = modalScrollPosition;
     }
 
-    async function loadDebate(scrollToBottom = false) {
+    async function loadDebate(
+        scrollToBottom = false,
+        expectedRevision = revision
+    ) {
         const data = await request(endpoint);
 
+        if (expectedRevision !== revision || redirecting) {
+            return;
+        }
+
         if (data.phase === "finished" && !isFinishedPage) {
+            redirecting = true;
+
             window.location.replace(
                 `/debate_page2.html?topic=${encodeURIComponent(topicSlug)}`
             );
@@ -351,6 +450,8 @@
         }
 
         if (data.phase === "active" && isFinishedPage) {
+            redirecting = true;
+
             window.location.replace(
                 `/debate_page.html?topic=${encodeURIComponent(topicSlug)}`
             );
@@ -361,26 +462,13 @@
         const firstLoad = currentData === null;
 
         currentData = data;
+        serverTime = data.now;
+        synchronizedAt = performance.now();
+        deadlineRequested = false;
 
+        scheduleNextPoll();
         renderTitle(data);
-
-        if (sendButton) {
-            sendButton.disabled =
-                data.phase !== "active" ||
-                Boolean(
-                    data.viewer &&
-                    data.viewer.role !== "student"
-                );
-        }
-
-        if (proposeButton) {
-            proposeButton.disabled =
-                data.phase !== "finished" ||
-                Boolean(
-                    data.viewer &&
-                    data.viewer.role !== "student"
-                );
-        }
+        updateControls();
 
         const signature = JSON.stringify([
             data.topic,
@@ -403,20 +491,30 @@
     }
 
     async function refreshDebate() {
-        if (busy || document.hidden) return;
+        if (
+            busy ||
+            loading ||
+            document.hidden ||
+            redirecting
+        ) {
+            return;
+        }
 
-        busy = true;
+        loading = true;
+        const expectedRevision = revision;
 
         try {
-            await loadDebate();
+            await loadDebate(false, expectedRevision);
 
         } catch (error) {
+            if (expectedRevision !== revision) return;
+
             if (
                 error.status === 403 ||
                 error.status === 404
             ) {
+                redirecting = true;
                 alert(error.message);
-
                 window.location.replace("/home_page.html");
 
             } else if (!currentData) {
@@ -428,14 +526,24 @@
             }
 
         } finally {
-            busy = false;
+            loading = false;
+
+            if (expectedRevision === revision) {
+                scheduleNextPoll();
+            }
         }
     }
 
     async function toggleLike(message) {
-        if (busy || !ensureStudent()) return;
+        if (busy || redirecting || !ensureStudent()) return;
 
-        busy = true;
+        const latestMessage = currentData.messages.find(
+            item => item.id === message.id
+        );
+
+        if (!latestMessage) return;
+
+        beginAction();
 
         try {
             await request(
@@ -446,7 +554,7 @@
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        liked: !Boolean(message.liked)
+                        liked: !Boolean(latestMessage.liked)
                     })
                 }
             );
@@ -461,12 +569,12 @@
             }
 
         } finally {
-            busy = false;
+            endAction();
         }
     }
 
     async function sendMessage() {
-        if (busy || !ensureStudent()) return;
+        if (busy || redirecting || !ensureStudent()) return;
 
         if (currentData.phase !== "active") {
             alert("The debate has finished.");
@@ -485,8 +593,7 @@
         const anonymous = toggleButtons[0]
             .classList.contains("active");
 
-        busy = true;
-        sendButton.disabled = true;
+        beginAction();
         messageInput.disabled = true;
 
         try {
@@ -524,13 +631,8 @@
             }
 
         } finally {
-            busy = false;
-
-            sendButton.disabled =
-                !currentData ||
-                currentData.phase !== "active";
-
             messageInput.disabled = false;
+            endAction();
         }
     }
 
@@ -586,7 +688,7 @@
 
     if (accountButton) {
         accountButton.addEventListener("click", async () => {
-            if (!currentData || busy) return;
+            if (!currentData || busy || redirecting) return;
 
             if (!currentData.viewer) {
                 window.location.href = "/login.html";
@@ -599,7 +701,7 @@
 
             if (!logout) return;
 
-            busy = true;
+            beginAction();
 
             try {
                 await request("/api/auth/logout", {
@@ -616,14 +718,14 @@
                 alert(error.message);
 
             } finally {
-                busy = false;
+                endAction();
             }
         });
     }
 
     refreshDebate();
 
-    setInterval(refreshDebate, 1000);
+    setInterval(tick, 1000);
 
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) {

@@ -41,6 +41,7 @@
 
     const sendButton = originalSendButton.cloneNode(true);
 
+    sendButton.removeAttribute("onclick");
     originalSendButton.replaceWith(sendButton);
 
     if (typeof window.initInteractions === "function") {
@@ -53,6 +54,50 @@
     let currentData = null;
     let busy = false;
     let previousSignature = "";
+    let loading = false;
+    let revision = 0;
+    let redirecting = false;
+    let serverTime = 0;
+    let synchronizedAt = 0;
+    let nextPollAt = 0;
+    let checkedDeadline = null;
+
+    const OPEN_INTERVAL = 5000;
+    const CLOSED_INTERVAL = 30000;
+
+    function getCurrentTime() {
+        return serverTime + Math.floor(
+            (performance.now() - synchronizedAt) / 1000
+        );
+    }
+
+    function scheduleNextPoll() {
+        const interval = currentData && !interactionsOpen()
+            ? CLOSED_INTERVAL
+            : OPEN_INTERVAL;
+
+        nextPollAt = performance.now() + interval;
+    }
+
+    function redirectTo(url) {
+        if (redirecting) return;
+
+        redirecting = true;
+        updateControls();
+        window.location.replace(url);
+    }
+
+    function beginAction() {
+        busy = true;
+        revision++;
+        updateControls();
+    }
+
+    function endAction() {
+        busy = false;
+        updateControls();
+        scheduleNextPoll();
+    }
 
     sendButton.disabled = true;
     messageInput.maxLength = 2000;
@@ -63,6 +108,14 @@
             cache: "no-store",
             ...options
         });
+
+        const contentType = response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+            const error = new Error("Invalid server response.");
+            error.status = response.status;
+            throw error;
+        }
 
         const data = await response.json();
 
@@ -84,7 +137,7 @@
         }
 
         if (!currentData.viewer) {
-            window.location.href = "/login.html";
+            redirectTo("/login.html");
             return false;
         }
 
@@ -97,8 +150,11 @@
     }
 
     function interactionsOpen() {
-        return currentData &&
-            currentData.proposal.status === "support";
+        return Boolean(
+            currentData &&
+            currentData.proposal.status === "support" &&
+            !redirecting
+        );
     }
 
     function updateControls() {
@@ -111,9 +167,16 @@
             button.disabled = !open || busy;
         });
 
-        messageInput.placeholder = open
-            ? "Type your message here..."
-            : "Comments are closed for this proposal.";
+        if (currentData) {
+            messageInput.placeholder = open
+                ? "Type your message here..."
+                : "Comments are closed for this proposal.";
+        }
+
+        messagesList.querySelectorAll(".heart").forEach(heart => {
+            heart.setAttribute("aria-disabled", String(!open || busy));
+            heart.tabIndex = open && !busy ? 0 : -1;
+        });
     }
 
     function createCommentCard(comment) {
@@ -147,8 +210,8 @@
         heart.className = "heart";
 
         heart.src = comment.liked
-            ? "heart_red.svg"
-            : "heart_black.svg";
+            ? "/heart_red.svg"
+            : "/heart_black.svg";
 
         heart.alt = comment.liked
             ? "Remove like"
@@ -217,12 +280,27 @@
             : scrollPosition;
     }
 
-    async function loadComments(scrollToBottom = false) {
+    async function loadComments(
+        scrollToBottom = false,
+        expectedRevision = revision
+    ) {
         const data = await request(endpoint);
+
+        if (expectedRevision !== revision || redirecting) return;
 
         const firstLoad = currentData === null;
 
         currentData = data;
+        serverTime = Number.isFinite(data.now)
+            ? data.now
+            : Math.floor(Date.now() / 1000);
+        synchronizedAt = performance.now();
+
+        if (data.proposal.support_deadline !== checkedDeadline) {
+            checkedDeadline = null;
+        }
+
+        scheduleNextPoll();
 
         title.textContent = data.proposal.title;
         authorName.textContent = data.proposal.author;
@@ -249,16 +327,22 @@
     }
 
     async function refreshComments() {
-        if (busy) return;
+        if (busy || loading || document.hidden || redirecting) return;
 
-        busy = true;
+        loading = true;
+        const expectedRevision = revision;
 
         try {
-            await loadComments();
+            await loadComments(false, expectedRevision);
+
         } catch (error) {
+            if (expectedRevision !== revision || redirecting) return;
+
             if (error.status === 404) {
                 alert(error.message);
-                window.location.replace("/home_page.html");
+                redirectTo("/home_page.html");
+            } else if (error.status === 401) {
+                redirectTo("/login.html");
             } else {
                 console.error(error);
 
@@ -267,8 +351,60 @@
                 }
             }
         } finally {
-            busy = false;
-            updateControls();
+            loading = false;
+
+            if (expectedRevision === revision && !redirecting) {
+                scheduleNextPoll();
+            }
+        }
+    }
+
+    function tick() {
+        if (busy || loading || document.hidden || redirecting) return;
+
+        const deadline = currentData?.proposal.support_deadline;
+
+        if (
+            interactionsOpen() &&
+            Number.isFinite(deadline) &&
+            getCurrentTime() >= deadline &&
+            checkedDeadline !== deadline
+        ) {
+            checkedDeadline = deadline;
+            refreshComments();
+            return;
+        }
+
+        if (performance.now() >= nextPollAt) {
+            refreshComments();
+        }
+    }
+
+    async function refreshAfterAction(scrollToBottom = false) {
+        try {
+            await loadComments(scrollToBottom);
+        } catch (error) {
+            if (error.status === 401) {
+                redirectTo("/login.html");
+            } else if (error.status === 404) {
+                redirectTo("/home_page.html");
+            } else {
+                console.error(error);
+            }
+        }
+    }
+
+    async function handleActionError(error) {
+        if (error.status === 401) {
+            redirectTo("/login.html");
+        } else {
+            alert(error.message);
+
+            if (error.status === 404) {
+                redirectTo("/home_page.html");
+            } else {
+                await refreshAfterAction();
+            }
         }
     }
 
@@ -293,8 +429,7 @@
         const anonymous = toggleButtons[0]
             .classList.contains("active");
 
-        busy = true;
-        updateControls();
+        beginAction();
 
         try {
             await request(endpoint, {
@@ -310,17 +445,12 @@
 
             messageInput.value = "";
 
-            await loadComments(true);
+            await refreshAfterAction(true);
 
         } catch (error) {
-            if (error.status === 401) {
-                window.location.href = "/login.html";
-            } else {
-                alert(error.message);
-            }
+            await handleActionError(error);
         } finally {
-            busy = false;
-            updateControls();
+            endAction();
         }
     }
 
@@ -333,7 +463,13 @@
             return;
         }
 
-        busy = true;
+        const latestComment = currentData.comments.find(
+            item => item.id === comment.id
+        );
+
+        if (!latestComment) return;
+
+        beginAction();
 
         try {
             await request(
@@ -344,32 +480,37 @@
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        liked: !Boolean(comment.liked)
+                        liked: !Boolean(latestComment.liked)
                     })
                 }
             );
 
-            await loadComments();
+            await refreshAfterAction();
 
         } catch (error) {
-            if (error.status === 401) {
-                window.location.href = "/login.html";
-            } else {
-                alert(error.message);
-            }
+            await handleActionError(error);
         } finally {
-            busy = false;
-            updateControls();
+            endAction();
         }
     }
 
     sendButton.addEventListener("click", sendComment);
 
-    const logoButton = document.querySelector(
+    function replaceButton(selector) {
+        const original = document.querySelector(selector);
+        const button = original.cloneNode(true);
+
+        button.removeAttribute("onclick");
+        original.replaceWith(button);
+
+        return button;
+    }
+
+    const logoButton = replaceButton(
         '.header-btn[aria-label="Logo"]'
     );
 
-    const accountButton = document.querySelector(
+    const accountButton = replaceButton(
         '.header-btn[aria-label="Account"]'
     );
 
@@ -378,10 +519,10 @@
     });
 
     accountButton.addEventListener("click", async () => {
-        if (!currentData || busy) return;
+        if (!currentData || busy || redirecting) return;
 
         if (!currentData.viewer) {
-            window.location.href = "/login.html";
+            redirectTo("/login.html");
             return;
         }
 
@@ -391,7 +532,7 @@
 
         if (!logout) return;
 
-        busy = true;
+        beginAction();
 
         try {
             await request("/api/auth/logout", {
@@ -402,23 +543,27 @@
                 body: JSON.stringify({})
             });
 
-            window.location.href = "/login.html";
+            redirectTo("/login.html");
 
         } catch (error) {
             alert(error.message);
         } finally {
-            busy = false;
-            updateControls();
+            endAction();
         }
     });
 
+    updateControls();
     refreshComments();
 
-    setInterval(refreshComments, 5000);
+    setInterval(tick, 1000);
 
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) {
             refreshComments();
         }
+    });
+
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) refreshComments();
     });
 })();

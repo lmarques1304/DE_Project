@@ -48,6 +48,60 @@
     let loading = false;
     let checkingNotifications = false;
     let previousSignature = "";
+    let serverTime = 0;
+    let synchronizedAt = 0;
+    let nextDeadline = null;
+
+    const HOME_INTERVAL = 5000;
+    const NOTIFICATION_INTERVAL = 10000;
+
+    function getCurrentTime() {
+        return serverTime + Math.floor(
+            (performance.now() - synchronizedAt) / 1000
+        );
+    }
+
+    function getNextDeadline(data) {
+        const deadlines = [];
+
+        for (const topic of data.topics) {
+            if (!topic.is_active) continue;
+
+            if (
+                topic.debate_starts_at === null ||
+                topic.debate_ends_at === null
+            ) {
+                continue;
+            }
+
+            deadlines.push(
+                topic.debate_starts_at,
+                topic.debate_ends_at
+            );
+        }
+
+        for (const proposal of data.proposals) {
+            if (proposal.status === "support") {
+                deadlines.push(proposal.support_deadline);
+            }
+
+            if (proposal.status === "voting") {
+                deadlines.push(proposal.voting_deadline);
+            }
+        }
+
+        return deadlines.reduce((nearest, deadline) => {
+            if (
+                Number.isFinite(deadline) &&
+                deadline > data.now &&
+                (nearest === null || deadline < nearest)
+            ) {
+                return deadline;
+            }
+
+            return nearest;
+        }, null);
+    }
 
     async function request(url, options = {}) {
         const response = await fetch(url, {
@@ -333,23 +387,54 @@
             );
         }
 
-        document.querySelectorAll(
-            "[data-proposal-id]"
-        ).forEach(card => {
-            const proposal = data.proposals.find(item => {
-                return item.id === Number(
-                    card.dataset.proposalId
-                );
-            });
+        updateFooters(data.now);
+    }
 
-            if (proposal) {
-                card.querySelector(".card-footer")
-                    .textContent = getFooter(
-                        proposal,
-                        data.now
-                    );
+    function updateFooters(now) {
+        if (!currentData) return;
+
+        const proposals = new Map(
+            currentData.proposals.map(proposal => [
+                proposal.id,
+                proposal
+            ])
+        );
+
+        document.querySelectorAll(
+            ".card[data-proposal-id]"
+        ).forEach(card => {
+            const proposal = proposals.get(
+                Number(card.dataset.proposalId)
+            );
+
+            const footer = card.querySelector(".card-footer");
+
+            if (proposal && footer) {
+                const text = getFooter(proposal, now);
+
+                if (footer.textContent !== text) {
+                    footer.textContent = text;
+                }
             }
         });
+    }
+
+    function updateTimers() {
+        if (!currentData || document.hidden) return;
+
+        const now = getCurrentTime();
+
+        updateTopics(currentData.topics, now);
+        updateFooters(now);
+
+        if (
+            !loading &&
+            nextDeadline !== null &&
+            now >= nextDeadline
+        ) {
+            nextDeadline = null;
+            loadHome();
+        }
     }
 
     async function checkNotifications() {
@@ -369,6 +454,13 @@
             const data = await request(
                 "/api/author/notifications"
             );
+
+            if (
+                document.hidden ||
+                currentData?.viewer?.role !== "student"
+            ) {
+                return;
+            }
 
             const notification = data.notifications[0];
 
@@ -416,6 +508,10 @@
 
         try {
             currentData = await request("/api/home");
+
+            serverTime = currentData.now;
+            synchronizedAt = performance.now();
+            nextDeadline = getNextDeadline(currentData);
 
             updateTopics(
                 currentData.topics,
@@ -487,8 +583,9 @@
 
     loadHome().then(checkNotifications);
 
-    setInterval(loadHome, 1000);
-    setInterval(checkNotifications, 5000);
+    setInterval(updateTimers, 1000);
+    setInterval(loadHome, HOME_INTERVAL);
+    setInterval(checkNotifications, NOTIFICATION_INTERVAL);
 
     document.addEventListener(
         "visibilitychange",
@@ -502,7 +599,7 @@
 
     window.addEventListener("pageshow", event => {
         if (event.persisted) {
-            loadHome();
+            loadHome().then(checkNotifications);
         }
     });
 })();

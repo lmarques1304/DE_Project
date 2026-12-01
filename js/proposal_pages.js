@@ -44,7 +44,6 @@
         const replacement = original.cloneNode(true);
 
         replacement.removeAttribute("onclick");
-
         original.replaceWith(replacement);
 
         return replacement;
@@ -281,6 +280,60 @@
 
         let currentData = null;
         let fullDescription = "";
+        let loading = false;
+        let revision = 0;
+        let redirecting = false;
+        let serverTime = 0;
+        let synchronizedAt = 0;
+        let nextPollAt = 0;
+        let checkedDeadline = null;
+
+        const SUPPORT_INTERVAL = 5000;
+        const FILTERING_INTERVAL = 10000;
+
+        function getCurrentTime() {
+            return serverTime + Math.floor(
+                (performance.now() - synchronizedAt) / 1000
+            );
+        }
+
+        function scheduleNextPoll() {
+            const interval = currentData?.proposal.status === "filtering"
+                ? FILTERING_INTERVAL
+                : SUPPORT_INTERVAL;
+
+            nextPollAt = performance.now() + interval;
+        }
+
+        function redirectForStatus(proposal) {
+            const destinations = {
+                voting: `/accepted_proposal_page.html?id=${id}`,
+                confirmed: `/confirmed_proposal_page.html?id=${id}`,
+                cancelled: `/cancelled_proposal_page.html?id=${id}`,
+                expired: `/cancelled_proposal_page.html?id=${id}`,
+                rejected: `/rejected_proposal_page.html?id=${id}`
+            };
+
+            let destination = destinations[proposal.status];
+
+            if (proposal.is_author) {
+                if (proposal.status === "support") {
+                    destination = `/author_proposal/support_page_author.html?id=${id}`;
+                } else if (proposal.status === "filtering") {
+                    destination = `/author_proposal/waiting_for_approval_page.html?id=${id}`;
+                }
+            }
+
+            if (!destination) return false;
+
+            redirecting = true;
+            supportButton.disabled = true;
+            commentButton.disabled = true;
+
+            window.location.replace(destination);
+
+            return true;
+        }
 
         supportButton.disabled = true;
         commentButton.disabled = true;
@@ -386,7 +439,7 @@
         }
 
         function renderProposal() {
-            if (!currentData) return;
+            if (!currentData || redirecting) return;
 
             const proposal = currentData.proposal;
             const viewer = currentData.viewer;
@@ -472,95 +525,118 @@
                 Boolean(viewer && viewer.role !== "student");
         }
 
-        async function loadProposal() {
-            currentData = await request(endpoint);
+        async function loadProposal(expectedRevision = revision) {
+            const data = await request(endpoint);
 
-            const proposal = currentData.proposal;
-
-            if (proposal.is_author) {
-                if (proposal.status === "support") {
-                    window.location.replace(
-                        `/author_proposal/support_page_author.html?id=${id}`
-                    );
-
-                    return;
-                }
-
-                if (
-                    proposal.status === "filtering" ||
-                    proposal.status === "expired"
-                ) {
-                    window.location.replace(
-                        `/author_proposal/waiting_for_approval_page.html?id=${id}`
-                    );
-
-                    return;
-                }
+            if (expectedRevision !== revision || redirecting) {
+                return;
             }
 
-            renderProposal();
+            currentData = data;
+            serverTime = data.now;
+            synchronizedAt = performance.now();
+
+            if (
+                data.proposal.status !== "support" ||
+                data.proposal.support_deadline !== checkedDeadline
+            ) {
+                checkedDeadline = null;
+            }
+
+            scheduleNextPoll();
+
+            if (!redirectForStatus(data.proposal)) {
+                renderProposal();
+            }
         }
 
         async function refreshProposal() {
-            if (busy || document.hidden) return;
+            if (busy || loading || document.hidden || redirecting) {
+                return;
+            }
 
-            busy = true;
+            loading = true;
+            const expectedRevision = revision;
 
             try {
-                await loadProposal();
+                await loadProposal(expectedRevision);
 
             } catch (error) {
-                if (
-                    error.status === 404 ||
-                    error.status === 400
-                ) {
-                    alert(error.message);
+                if (expectedRevision !== revision || redirecting) {
+                    return;
+                }
 
-                    window.location.replace(
-                        "/home_page.html"
-                    );
+                if (error.status === 404 || error.status === 400) {
+                    redirecting = true;
+                    supportButton.disabled = true;
+                    commentButton.disabled = true;
+
+                    alert(error.message);
+                    window.location.replace("/home_page.html");
 
                 } else {
                     console.error(error);
 
                     if (!currentData) {
-                        title.textContent =
-                            "Unable to load proposal";
+                        title.textContent = "Unable to load proposal";
                     }
                 }
 
             } finally {
-                busy = false;
-                renderProposal();
+                loading = false;
+
+                if (expectedRevision === revision && !redirecting) {
+                    scheduleNextPoll();
+                }
+            }
+        }
+
+        function tick() {
+            if (busy || loading || document.hidden || redirecting) {
+                return;
+            }
+
+            const proposal = currentData?.proposal;
+
+            if (
+                proposal?.status === "support" &&
+                Number.isFinite(proposal.support_deadline) &&
+                getCurrentTime() >= proposal.support_deadline &&
+                checkedDeadline !== proposal.support_deadline
+            ) {
+                checkedDeadline = proposal.support_deadline;
+                refreshProposal();
+                return;
+            }
+
+            if (performance.now() >= nextPollAt) {
+                refreshProposal();
             }
         }
 
         supportButton.addEventListener("click", async () => {
-            if (busy || !currentData) return;
+            if (busy || redirecting || !currentData) return;
 
             if (!currentData.viewer) {
                 window.location.href = "/login.html";
                 return;
             }
 
+            const proposal = currentData.proposal;
+
             if (
                 currentData.viewer.role !== "student" ||
-                currentData.proposal.is_author ||
-                currentData.proposal.status !== "support"
+                proposal.is_author ||
+                proposal.status !== "support"
             ) {
                 return;
             }
 
-            const proposal = currentData.proposal;
-
-            let nextSupport = !Boolean(
-                proposal.supported
-            );
+            let nextSupport = !Boolean(proposal.supported);
 
             if (
                 proposal.supported &&
-                proposal.supported_version <
-                    proposal.current_version
+                proposal.supported_version < proposal.current_version
             ) {
                 const keepSupport = confirm(
                     "This proposal has been updated. Do you want to confirm your support for the new version?"
@@ -581,6 +657,7 @@
             }
 
             busy = true;
+            revision++;
             renderProposal();
 
             try {
@@ -597,20 +674,31 @@
                     }
                 );
 
-                currentData.proposal = data.proposal;
+                currentData = {
+                    ...currentData,
+                    proposal: data.proposal
+                };
 
-                renderProposal();
+                if (!redirectForStatus(data.proposal)) {
+                    renderProposal();
 
-                if (data.proposal.status === "filtering") {
-                    alert(
-                        "The proposal has reached the required number of supports and will now be reviewed by AAC."
-                    );
+                    if (data.proposal.status === "filtering") {
+                        alert(
+                            "The proposal has reached the required number of supports and will now be reviewed by AAC."
+                        );
+                    }
+
+                    try {
+                        await loadProposal();
+                    } catch (refreshError) {
+                        console.error(refreshError);
+                    }
                 }
 
             } catch (error) {
                 handleError(error);
 
-                if (error.status === 403) {
+                if (error.status !== 401) {
                     try {
                         await loadProposal();
                     } catch (refreshError) {
@@ -620,12 +708,16 @@
 
             } finally {
                 busy = false;
-                renderProposal();
+
+                if (!redirecting) {
+                    renderProposal();
+                    scheduleNextPoll();
+                }
             }
         });
 
         commentButton.addEventListener("click", () => {
-            if (!currentData) return;
+            if (busy || redirecting || !currentData) return;
 
             window.location.href =
                 `/comment_page.html?id=${id}`;
@@ -633,7 +725,7 @@
 
         refreshProposal();
 
-        setInterval(refreshProposal, 1000);
+        setInterval(tick, 1000);
 
         document.addEventListener(
             "visibilitychange",
@@ -643,6 +735,12 @@
                 }
             }
         );
+
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) {
+                refreshProposal();
+            }
+        });
     }
 
     setupHeader();

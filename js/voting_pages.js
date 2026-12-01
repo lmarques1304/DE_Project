@@ -13,12 +13,37 @@
     const isVotingPage =
         currentPage === "accepted_proposal_page.html";
 
+    const VOTING_INTERVAL = 5000;
+
     let currentData = null;
+    let redirecting = false;
+    let serverTime = 0;
+    let synchronizedAt = 0;
+    let nextPollAt = 0;
+    let checkedDeadline = null;
+    let timerText = null;
     let busy = false;
     let loading = false;
     let available = false;
     let revision = 0;
     let fullDescription = "";
+
+    function getCurrentTime() {
+        return serverTime + Math.floor(
+            (performance.now() - synchronizedAt) / 1000
+        );
+    }
+
+    function scheduleNextPoll() {
+        nextPollAt = performance.now() + VOTING_INTERVAL;
+    }
+
+    function redirectTo(url) {
+        if (redirecting) return;
+
+        redirecting = true;
+        window.location.replace(url);
+    }
 
     function replaceElement(element) {
         if (!element) return null;
@@ -125,12 +150,12 @@
 
     function handleError(error) {
         if (error.status === 401) {
-            window.location.replace("/login.html");
+            redirectTo("/login.html");
             return;
         }
 
         if (error.status === 400 || error.status === 404) {
-            window.location.replace("/home_page.html");
+            redirectTo("/home_page.html");
             return;
         }
 
@@ -194,9 +219,7 @@
         const correctPage = getCorrectPage(proposal);
 
         if (window.location.pathname !== correctPage) {
-            window.location.replace(
-                `${correctPage}?id=${id}`
-            );
+            redirectTo(`${correctPage}?id=${id}`);
 
             return true;
         }
@@ -301,10 +324,11 @@
         );
     }
 
-    function renderMetrics(proposal, now) {
+    function renderMetrics(proposal) {
         if (!metrics) return;
 
         metrics.replaceChildren();
+        timerText = null;
 
         if (proposal.status === "expired") {
             addMetric(
@@ -336,11 +360,29 @@
         }
 
         if (proposal.status === "voting") {
-            addMetricText(
-                `Ends in ${formatRemaining(
-                    proposal.voting_deadline - now
-                )}`
+            metrics.appendChild(
+                document.createElement("br")
             );
+
+            timerText = document.createTextNode("");
+
+            metrics.appendChild(timerText);
+
+            updateTimer();
+        }
+    }
+
+    function updateTimer() {
+        const proposal = currentData?.proposal;
+
+        if (!timerText || proposal?.status !== "voting") return;
+
+        const text = `Ends in ${formatRemaining(
+            proposal.voting_deadline - getCurrentTime()
+        )}`;
+
+        if (timerText.data !== text) {
+            timerText.data = text;
         }
     }
 
@@ -418,15 +460,22 @@
     }
 
     function openPopup() {
-        if (!popupOverlay || busy || !available) return;
+        if (
+            !popupOverlay ||
+            busy ||
+            !available ||
+            redirecting
+        ) {
+            return;
+        }
 
         if (!currentData) return;
 
-        const { proposal, viewer, now } = currentData;
+        const { proposal, viewer } = currentData;
 
         if (
             proposal.status !== "voting" ||
-            now >= proposal.voting_deadline ||
+            getCurrentTime() >= proposal.voting_deadline ||
             proposal.user_vote !== null
         ) {
             return;
@@ -481,13 +530,13 @@
         if (voteInFavor) voteInFavor.disabled = true;
         if (voteAgainst) voteAgainst.disabled = true;
 
-        if (!currentData || !available) {
+        if (!currentData || !available || redirecting) {
             voteButton.textContent = "VOTE";
             closePopup();
             return;
         }
 
-        const { proposal, viewer, now } = currentData;
+        const { proposal, viewer } = currentData;
 
         if (proposal.user_vote === "yes") {
             voteButton.textContent = "VOTED IN FAVOR";
@@ -503,7 +552,7 @@
 
         if (
             proposal.status !== "voting" ||
-            now >= proposal.voting_deadline
+            getCurrentTime() >= proposal.voting_deadline
         ) {
             voteButton.textContent = "VOTING CLOSED";
             closePopup();
@@ -532,7 +581,7 @@
     }
 
     function renderProposal(data) {
-        const { proposal, now } = data;
+        const { proposal } = data;
 
         if (title) {
             title.textContent =
@@ -569,14 +618,20 @@
             renderDescription();
         }
 
-        renderMetrics(proposal, now);
+        renderMetrics(proposal);
         renderCancelled(proposal);
         updateControls();
     }
 
     function applyData(data) {
+        if (redirecting) return;
+
         currentData = data;
         available = true;
+        serverTime = data.now;
+        synchronizedAt = performance.now();
+
+        scheduleNextPoll();
 
         if (redirectIfNecessary(data.proposal)) {
             return;
@@ -586,7 +641,14 @@
     }
 
     async function loadProposal() {
-        if (loading || busy || document.hidden) return;
+        if (
+            loading ||
+            busy ||
+            document.hidden ||
+            redirecting
+        ) {
+            return;
+        }
 
         loading = true;
 
@@ -597,14 +659,21 @@
 
             if (
                 requestRevision !== revision ||
-                busy
+                busy ||
+                redirecting
             ) {
                 return;
             }
 
             applyData(data);
+
         } catch (error) {
-            if (requestRevision !== revision) return;
+            if (
+                requestRevision !== revision ||
+                redirecting
+            ) {
+                return;
+            }
 
             available = false;
             updateControls();
@@ -624,6 +693,46 @@
             }
         } finally {
             loading = false;
+
+            if (
+                requestRevision === revision &&
+                !redirecting
+            ) {
+                scheduleNextPoll();
+            }
+        }
+    }
+
+    function tick() {
+        if (document.hidden || redirecting) return;
+
+        updateTimer();
+
+        if (busy) return;
+
+        const proposal = currentData?.proposal;
+
+        if (
+            proposal?.status === "voting" &&
+            getCurrentTime() >= proposal.voting_deadline
+        ) {
+            updateControls();
+
+            if (
+                !loading &&
+                checkedDeadline !== proposal.voting_deadline
+            ) {
+                checkedDeadline = proposal.voting_deadline;
+                loadProposal();
+                return;
+            }
+        }
+
+        if (
+            !loading &&
+            performance.now() >= nextPollAt
+        ) {
+            loadProposal();
         }
     }
 
@@ -631,7 +740,8 @@
         if (
             busy ||
             !available ||
-            !currentData
+            !currentData ||
+            redirecting
         ) {
             return;
         }
@@ -640,7 +750,7 @@
             return;
         }
 
-        const { proposal, viewer, now } = currentData;
+        const { proposal, viewer } = currentData;
 
         if (!viewer) {
             window.location.href = "/login.html";
@@ -651,7 +761,7 @@
             viewer.role !== "student" ||
             proposal.status !== "voting" ||
             proposal.user_vote !== null ||
-            now >= proposal.voting_deadline
+            getCurrentTime() >= proposal.voting_deadline
         ) {
             closePopup();
             loadProposal();
@@ -675,18 +785,23 @@
             closePopup();
 
             applyData(data);
+
         } catch (error) {
             closePopup();
 
             available = false;
+            nextPollAt = 0;
 
             handleError(error);
+
         } finally {
             busy = false;
 
             updateControls();
 
-            loadProposal();
+            if (!available && !redirecting) {
+                loadProposal();
+            }
         }
     }
 
@@ -803,9 +918,11 @@
                     body: JSON.stringify({})
                 });
 
-                window.location.replace("/login.html");
+                redirectTo("/login.html");
+
             } catch (error) {
                 handleError(error);
+
             } finally {
                 busy = false;
                 updateControls();
@@ -820,11 +937,13 @@
         }
     });
 
-    window.addEventListener("pageshow", loadProposal);
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) loadProposal();
+    });
 
     loadProposal();
 
     if (isVotingPage) {
-        setInterval(loadProposal, 1000);
+        setInterval(tick, 1000);
     }
 })();

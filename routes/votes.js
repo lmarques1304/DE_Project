@@ -1,6 +1,5 @@
 const express = require("express");
-const db = require("../database/database");
-const refreshLifecycle = require("../database/lifecycle");
+const refreshLifecycle = require("../database/lifecycle_turso");
 
 const router = express.Router();
 
@@ -9,23 +8,52 @@ router.use((req, res, next) => {
     next();
 });
 
+async function withTransaction(db, callback) {
+    const transaction = await db.transaction("write");
+
+    try {
+        const result = await callback(transaction);
+
+        await transaction.commit();
+
+        return result;
+    } catch (error) {
+        try {
+            await transaction.rollback();
+        } catch {}
+
+        throw error;
+    } finally {
+        transaction.close();
+    }
+}
+
 function validId(id) {
     return Number.isSafeInteger(id) && id > 0;
 }
 
-function getUser(req) {
-    if (!req.session.userId) return null;
+async function getUser(req) {
+    if (!req.session.userId) {
+        return null;
+    }
 
-    return db.prepare(`
-        SELECT id, name, role
-        FROM users
-        WHERE id = ?
-        AND email_verified = 1
-    `).get(req.session.userId) || null;
+    const db = req.app.locals.turso;
+
+    const result = await db.execute({
+        sql: `
+            SELECT id, name, role
+            FROM users
+            WHERE id = ?
+            AND email_verified = 1
+        `,
+        args: [req.session.userId]
+    });
+
+    return result.rows[0] || null;
 }
 
-function requireStudent(req, res, next) {
-    const user = getUser(req);
+async function requireStudent(req, res, next) {
+    const user = await getUser(req);
 
     if (!user) {
         return res.status(401).json({
@@ -43,78 +71,93 @@ function requireStudent(req, res, next) {
     next();
 }
 
-function getProposal(id, userId = null) {
-    const proposal = db.prepare(`
-        SELECT
-            p.id,
-            p.title,
-            p.description,
-            p.status,
-            p.anonymous,
-            p.current_version,
-            p.support_threshold,
-            p.support_deadline,
-            p.voting_started_at,
-            p.voting_deadline,
-            p.quorum,
-            p.rejection_reason,
-            p.outcome_reason,
-            p.closed_at,
-            t.name AS topic,
-            t.slug AS topic_slug,
-            CASE
-                WHEN p.anonymous = 1 THEN 'Anonymous'
-                ELSE u.name
-            END AS author,
-            CASE
-                WHEN p.author_id = @userId THEN 1
-                ELSE 0
-            END AS is_author,
-            (
-                SELECT COUNT(*)
-                FROM proposal_supports s
-                WHERE s.proposal_id = p.id
-            ) AS supports,
-            (
-                SELECT COUNT(*)
-                FROM votes v
-                WHERE v.proposal_id = p.id
-                AND v.vote = 'yes'
-            ) AS votes_in_favor,
-            (
-                SELECT COUNT(*)
-                FROM votes v
-                WHERE v.proposal_id = p.id
-                AND v.vote = 'no'
-            ) AS votes_against,
-            (
-                SELECT v.vote
-                FROM votes v
-                WHERE v.proposal_id = p.id
-                AND v.user_id = @userId
-            ) AS user_vote
-        FROM proposals p
-        JOIN topics t ON t.id = p.topic_id
-        JOIN users u ON u.id = p.author_id
-        WHERE p.id = @id
-    `).get({
-        id,
-        userId
+async function getProposal(db, id, userId = null) {
+    const result = await db.execute({
+        sql: `
+            SELECT
+                p.id,
+                p.title,
+                p.description,
+                p.status,
+                p.anonymous,
+                p.current_version,
+                p.support_threshold,
+                p.support_deadline,
+                p.voting_started_at,
+                p.voting_deadline,
+                p.quorum,
+                p.rejection_reason,
+                p.outcome_reason,
+                p.closed_at,
+                t.name AS topic,
+                t.slug AS topic_slug,
+                CASE
+                    WHEN p.anonymous = 1 THEN 'Anonymous'
+                    ELSE u.name
+                END AS author,
+                CASE
+                    WHEN p.author_id = ? THEN 1
+                    ELSE 0
+                END AS is_author,
+                (
+                    SELECT COUNT(*)
+                    FROM proposal_supports s
+                    WHERE s.proposal_id = p.id
+                ) AS supports,
+                (
+                    SELECT COUNT(*)
+                    FROM votes v
+                    WHERE v.proposal_id = p.id
+                    AND v.vote = 'yes'
+                ) AS votes_in_favor,
+                (
+                    SELECT COUNT(*)
+                    FROM votes v
+                    WHERE v.proposal_id = p.id
+                    AND v.vote = 'no'
+                ) AS votes_against,
+                (
+                    SELECT v.vote
+                    FROM votes v
+                    WHERE v.proposal_id = p.id
+                    AND v.user_id = ?
+                ) AS user_vote
+            FROM proposals p
+            JOIN topics t ON t.id = p.topic_id
+            JOIN users u ON u.id = p.author_id
+            WHERE p.id = ?
+        `,
+        args: [
+            userId,
+            userId,
+            id
+        ]
     });
 
-    if (!proposal) return null;
+    if (!result.rows[0]) {
+        return null;
+    }
 
-    proposal.entities = db.prepare(`
-        SELECT
-            e.id,
-            e.name,
-            e.abbreviation,
-            e.minimum_votes
-        FROM proposal_entities pe
-        JOIN entities e ON e.id = pe.entity_id
-        WHERE pe.proposal_id = ?
-        ORDER BY e.abbreviation ASC
-    `).all(id);
+    const proposal = {
+        ...result.rows[0]
+    };
+
+    const entitiesResult = await db.execute({
+        sql: `
+            SELECT
+                e.id,
+                e.name,
+                e.abbreviation,
+                e.minimum_votes
+            FROM proposal_entities pe
+            JOIN entities e ON e.id = pe.entity_id
+            WHERE pe.proposal_id = ?
+            ORDER BY e.abbreviation ASC
+        `,
+        args: [id]
+    });
+
+    proposal.entities = entitiesResult.rows;
 
     proposal.total_votes =
         proposal.votes_in_favor +
@@ -138,7 +181,9 @@ function createResponse(proposal, user, now) {
     };
 }
 
-router.get("/:id", (req, res) => {
+router.get("/:id", async (req, res) => {
+    const db = req.app.locals.turso;
+
     const id = Number(req.params.id);
 
     if (!validId(id)) {
@@ -147,13 +192,12 @@ router.get("/:id", (req, res) => {
         });
     }
 
-    const now = Math.floor(Date.now() / 1000);
+    const now = await refreshLifecycle(db);
 
-    refreshLifecycle(now);
+    const user = await getUser(req);
 
-    const user = getUser(req);
-
-    const proposal = getProposal(
+    const proposal = await getProposal(
+        db,
         id,
         user ? user.id : null
     );
@@ -169,110 +213,169 @@ router.get("/:id", (req, res) => {
     );
 });
 
-router.post("/:id", requireStudent, (req, res) => {
-    const id = Number(req.params.id);
-    const { vote } = req.body || {};
+router.post(
+    "/:id",
+    requireStudent,
+    async (req, res) => {
+        const db = req.app.locals.turso;
 
-    if (!validId(id)) {
-        return res.status(400).json({
-            error: "Invalid proposal."
-        });
-    }
+        const id = Number(req.params.id);
+        const { vote } = req.body || {};
 
-    if (vote !== "yes" && vote !== "no") {
-        return res.status(400).json({
-            error: "Invalid vote."
-        });
-    }
-
-    const registerVote = db.transaction(() => {
-        const now = Math.floor(Date.now() / 1000);
-
-        refreshLifecycle(now);
-
-        const proposal = getProposal(
-            id,
-            req.user.id
-        );
-
-        if (!proposal) {
-            return {
-                status: 404,
-                error: "Proposal not found."
-            };
+        if (!validId(id)) {
+            return res.status(400).json({
+                error: "Invalid proposal."
+            });
         }
 
-        if (
-            proposal.status !== "voting" ||
-            now >= proposal.voting_deadline
-        ) {
-            return {
-                status: 403,
-                error: "The voting phase has ended."
-            };
+        if (vote !== "yes" && vote !== "no") {
+            return res.status(400).json({
+                error: "Invalid vote."
+            });
         }
 
-        if (proposal.user_vote !== null) {
-            return {
-                status: 409,
-                error: "You have already voted on this proposal."
-            };
-        }
+        const result = await withTransaction(
+            db,
+            async transaction => {
+                await refreshLifecycle(
+                    db,
+                    Math.floor(Date.now() / 1000),
+                    transaction
+                );
 
-        const result = db.prepare(`
-            INSERT INTO votes (
-                proposal_id,
-                user_id,
-                vote,
-                created_at
-            )
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT(proposal_id, user_id)
-            DO NOTHING
-        `).run(
-            id,
-            req.user.id,
-            vote,
-            now
-        );
+                const proposal = await getProposal(
+                    transaction,
+                    id,
+                    req.user.id
+                );
 
-        if (result.changes === 0) {
-            return {
-                status: 409,
-                error: "You have already voted on this proposal."
-            };
-        }
+                if (!proposal) {
+                    return {
+                        status: 404,
+                        error: "Proposal not found."
+                    };
+                }
 
-        const updatedProposal = getProposal(
-            id,
-            req.user.id
-        );
+                if (
+                    proposal.status !== "voting" ||
+                    Math.floor(Date.now() / 1000) >=
+                        proposal.voting_deadline
+                ) {
+                    return {
+                        status: 403,
+                        error: "The voting phase has ended."
+                    };
+                }
 
-        return {
-            status: 201,
-            data: {
-                message: "Vote registered successfully.",
-                ...createResponse(
-                    updatedProposal,
-                    req.user,
-                    now
-                )
+                if (proposal.user_vote !== null) {
+                    return {
+                        status: 409,
+                        error: "You have already voted on this proposal."
+                    };
+                }
+
+                const voteResult =
+                    await transaction.execute({
+                        sql: `
+                            INSERT INTO votes (
+                                proposal_id,
+                                user_id,
+                                vote,
+                                created_at
+                            )
+                            SELECT
+                                p.id,
+                                ?,
+                                ?,
+                                unixepoch()
+                            FROM proposals p
+                            WHERE p.id = ?
+                            AND p.status = 'voting'
+                            AND p.voting_deadline > unixepoch()
+                            ON CONFLICT(proposal_id, user_id)
+                            DO NOTHING
+                            RETURNING proposal_id
+                        `,
+                        args: [
+                            req.user.id,
+                            vote,
+                            id
+                        ]
+                    });
+
+                if (voteResult.rows.length === 0) {
+                    await refreshLifecycle(
+                        db,
+                        Math.floor(Date.now() / 1000),
+                        transaction
+                    );
+
+                    const currentProposal =
+                        await getProposal(
+                            transaction,
+                            id,
+                            req.user.id
+                        );
+
+                    if (
+                        !currentProposal ||
+                        currentProposal.status !== "voting" ||
+                        Math.floor(Date.now() / 1000) >=
+                            currentProposal.voting_deadline
+                    ) {
+                        return {
+                            status: 403,
+                            error: "The voting phase has ended."
+                        };
+                    }
+
+                    return {
+                        status: 409,
+                        error: "You have already voted on this proposal."
+                    };
+                }
+
+                const now = Math.floor(Date.now() / 1000);
+
+                await refreshLifecycle(
+                    db,
+                    now,
+                    transaction
+                );
+
+                const updatedProposal = await getProposal(
+                    transaction,
+                    id,
+                    req.user.id
+                );
+
+                return {
+                    status: 201,
+                    data: {
+                        message: "Vote registered successfully.",
+                        ...createResponse(
+                            updatedProposal,
+                            req.user,
+                            now
+                        )
+                    }
+                };
             }
-        };
-    });
+        );
 
-    const result = registerVote();
+        if (result.error) {
+            return res.status(result.status).json({
+                error: result.error
+            });
+        }
 
-    if (result.error) {
-        return res.status(result.status).json({
-            error: result.error
-        });
+        res.status(result.status).json(result.data);
     }
+);
 
-    res.status(result.status).json(result.data);
-});
+router.get("/:id/justification", async (req, res) => {
+    const db = req.app.locals.turso;
 
-router.get("/:id/justification", (req, res) => {
     const id = Number(req.params.id);
 
     if (!validId(id)) {
@@ -281,7 +384,7 @@ router.get("/:id/justification", (req, res) => {
         });
     }
 
-    const proposal = getProposal(id);
+    const proposal = await getProposal(db, id);
 
     if (!proposal) {
         return res.status(404).json({

@@ -1,6 +1,5 @@
 const express = require("express");
-const db = require("../database/database");
-const refreshLifecycle = require("../database/lifecycle");
+const refreshLifecycle = require("../database/lifecycle_turso");
 
 const router = express.Router();
 
@@ -9,21 +8,48 @@ router.use((req, res, next) => {
     next();
 });
 
-function getUser(req) {
+async function withTransaction(db, callback) {
+    const transaction = await db.transaction("write");
+
+    try {
+        const result = await callback(transaction);
+
+        await transaction.commit();
+
+        return result;
+    } catch (error) {
+        try {
+            await transaction.rollback();
+        } catch {}
+
+        throw error;
+    } finally {
+        transaction.close();
+    }
+}
+
+async function getUser(req) {
     if (!req.session.userId) {
         return null;
     }
 
-    return db.prepare(`
-        SELECT id, name, role
-        FROM users
-        WHERE id = ?
-        AND email_verified = 1
-    `).get(req.session.userId) || null;
+    const db = req.app.locals.turso;
+
+    const result = await db.execute({
+        sql: `
+            SELECT id, name, role
+            FROM users
+            WHERE id = ?
+            AND email_verified = 1
+        `,
+        args: [req.session.userId]
+    });
+
+    return result.rows[0] || null;
 }
 
-function requireStudent(req, res, next) {
-    const user = getUser(req);
+async function requireStudent(req, res, next) {
+    const user = await getUser(req);
 
     if (!user) {
         return res.status(401).json({
@@ -41,41 +67,66 @@ function requireStudent(req, res, next) {
     next();
 }
 
-function isProposalAuthor(proposalId, userId) {
-    const proposal = db.prepare(`
-        SELECT id
-        FROM proposals
-        WHERE id = ?
-        AND author_id = ?
-    `).get(proposalId, userId);
+async function isProposalAuthor(db, proposalId, userId) {
+    const result = await db.execute({
+        sql: `
+            SELECT id
+            FROM proposals
+            WHERE id = ?
+            AND author_id = ?
+        `,
+        args: [
+            proposalId,
+            userId
+        ]
+    });
 
-    return Boolean(proposal);
+    return Boolean(result.rows[0]);
 }
 
-function getProposal(id) {
-    return db.prepare(`
-        SELECT
-            p.id,
-            p.title,
-            p.status,
-            p.support_deadline,
-            t.name AS topic,
-            t.slug AS topic_slug,
-            CASE
-                WHEN p.anonymous = 1 THEN 'Anonymous'
-                ELSE u.name
-            END AS author
-        FROM proposals p
-        JOIN topics t ON t.id = p.topic_id
-        JOIN users u ON u.id = p.author_id
-        WHERE p.id = ?
-    `).get(id);
+async function getProposal(db, id) {
+    const result = await db.execute({
+        sql: `
+            SELECT
+                p.id,
+                p.title,
+                p.status,
+                p.support_deadline,
+                t.name AS topic,
+                t.slug AS topic_slug,
+                CASE
+                    WHEN p.anonymous = 1 THEN 'Anonymous'
+                    ELSE u.name
+                END AS author
+            FROM proposals p
+            JOIN topics t ON t.id = p.topic_id
+            JOIN users u ON u.id = p.author_id
+            WHERE p.id = ?
+        `,
+        args: [id]
+    });
+
+    return result.rows[0] || null;
 }
 
-router.get("/:id", (req, res) => {
-    refreshLifecycle();
+function isSupportOpen(proposal) {
+    const now = Math.floor(Date.now() / 1000);
 
-    const proposal = getProposal(req.params.id);
+    return (
+        proposal.status === "support" &&
+        proposal.support_deadline > now
+    );
+}
+
+router.get("/:id", async (req, res) => {
+    const db = req.app.locals.turso;
+
+    await refreshLifecycle(db);
+
+    const proposal = await getProposal(
+        db,
+        req.params.id
+    );
 
     if (!proposal) {
         return res.status(404).json({
@@ -83,37 +134,40 @@ router.get("/:id", (req, res) => {
         });
     }
 
-    const user = getUser(req);
+    const user = await getUser(req);
 
-    const comments = db.prepare(`
-        SELECT
-            c.id,
-            c.content,
-            c.anonymous,
-            c.created_at,
-            CASE
-                WHEN c.anonymous = 1 THEN 'Anonymous'
-                ELSE u.name
-            END AS author,
-            (
-                SELECT COUNT(*)
-                FROM proposal_comment_likes l
-                WHERE l.comment_id = c.id
-            ) AS likes,
-            EXISTS (
-                SELECT 1
-                FROM proposal_comment_likes l
-                WHERE l.comment_id = c.id
-                AND l.user_id = ?
-            ) AS liked
-        FROM proposal_comments c
-        JOIN users u ON u.id = c.author_id
-        WHERE c.proposal_id = ?
-        ORDER BY c.created_at ASC, c.id ASC
-    `).all(
-        user ? user.id : null,
-        proposal.id
-    );
+    const commentsResult = await db.execute({
+        sql: `
+            SELECT
+                c.id,
+                c.content,
+                c.anonymous,
+                c.created_at,
+                CASE
+                    WHEN c.anonymous = 1 THEN 'Anonymous'
+                    ELSE u.name
+                END AS author,
+                (
+                    SELECT COUNT(*)
+                    FROM proposal_comment_likes l
+                    WHERE l.comment_id = c.id
+                ) AS likes,
+                EXISTS (
+                    SELECT 1
+                    FROM proposal_comment_likes l
+                    WHERE l.comment_id = c.id
+                    AND l.user_id = ?
+                ) AS liked
+            FROM proposal_comments c
+            JOIN users u ON u.id = c.author_id
+            WHERE c.proposal_id = ?
+            ORDER BY c.created_at ASC, c.id ASC
+        `,
+        args: [
+            user ? user.id : null,
+            proposal.id
+        ]
+    });
 
     res.json({
         proposal,
@@ -121,150 +175,288 @@ router.get("/:id", (req, res) => {
             name: user.name,
             role: user.role
         } : null,
-        comments
+        comments: commentsResult.rows
     });
 });
 
-router.post("/:id", requireStudent, (req, res) => {
-    refreshLifecycle();
+router.post(
+    "/:id",
+    requireStudent,
+    async (req, res) => {
+        const db = req.app.locals.turso;
 
-    const proposal = getProposal(req.params.id);
+        const { content, anonymous } = req.body || {};
 
-    if (!proposal) {
-        return res.status(404).json({
-            error: "Proposal not found."
-        });
+        const result = await withTransaction(
+            db,
+            async transaction => {
+                await refreshLifecycle(
+                    db,
+                    Math.floor(Date.now() / 1000),
+                    transaction
+                );
+
+                const proposal = await getProposal(
+                    transaction,
+                    req.params.id
+                );
+
+                if (!proposal) {
+                    return {
+                        status: 404,
+                        body: {
+                            error: "Proposal not found."
+                        }
+                    };
+                }
+
+                const isAuthor = await isProposalAuthor(
+                    transaction,
+                    proposal.id,
+                    req.user.id
+                );
+
+                if (isAuthor) {
+                    return {
+                        status: 403,
+                        body: {
+                            error: "Authors can only read comments on their own proposals."
+                        }
+                    };
+                }
+
+                if (!isSupportOpen(proposal)) {
+                    return {
+                        status: 403,
+                        body: {
+                            error: "This proposal is no longer accepting comments."
+                        }
+                    };
+                }
+
+                if (
+                    typeof content !== "string" ||
+                    !content.trim() ||
+                    content.trim().length > 2000
+                ) {
+                    return {
+                        status: 400,
+                        body: {
+                            error: "Comments must contain between 1 and 2000 characters."
+                        }
+                    };
+                }
+
+                if (typeof anonymous !== "boolean") {
+                    return {
+                        status: 400,
+                        body: {
+                            error: "Invalid anonymity option."
+                        }
+                    };
+                }
+
+                const insertResult =
+                    await transaction.execute({
+                        sql: `
+                            INSERT INTO proposal_comments (
+                                proposal_id,
+                                author_id,
+                                content,
+                                anonymous
+                            )
+                            SELECT
+                                id,
+                                ?,
+                                ?,
+                                ?
+                            FROM proposals
+                            WHERE id = ?
+                            AND status = 'support'
+                            AND support_deadline > unixepoch()
+                            RETURNING id
+                        `,
+                        args: [
+                            req.user.id,
+                            content.trim(),
+                            anonymous ? 1 : 0,
+                            proposal.id
+                        ]
+                    });
+
+                if (insertResult.rows.length === 0) {
+                    return {
+                        status: 403,
+                        body: {
+                            error: "This proposal is no longer accepting comments."
+                        }
+                    };
+                }
+
+                return {
+                    status: 201,
+                    body: {
+                        message: "Comment published successfully.",
+                        id: Number(insertResult.rows[0].id)
+                    }
+                };
+            }
+        );
+
+        return res.status(result.status).json(result.body);
     }
-
-    if (isProposalAuthor(proposal.id, req.user.id)) {
-        return res.status(403).json({
-            error: "Authors can only read comments on their own proposals."
-        });
-    }
-
-    if (proposal.status !== "support") {
-        return res.status(403).json({
-            error: "This proposal is no longer accepting comments."
-        });
-    }
-
-    const { content, anonymous } = req.body || {};
-
-    if (
-        typeof content !== "string" ||
-        !content.trim() ||
-        content.trim().length > 2000
-    ) {
-        return res.status(400).json({
-            error: "Comments must contain between 1 and 2000 characters."
-        });
-    }
-
-    if (typeof anonymous !== "boolean") {
-        return res.status(400).json({
-            error: "Invalid anonymity option."
-        });
-    }
-
-    const result = db.prepare(`
-        INSERT INTO proposal_comments (
-            proposal_id,
-            author_id,
-            content,
-            anonymous
-        )
-        VALUES (?, ?, ?, ?)
-    `).run(
-        proposal.id,
-        req.user.id,
-        content.trim(),
-        anonymous ? 1 : 0
-    );
-
-    res.status(201).json({
-        message: "Comment published successfully.",
-        id: Number(result.lastInsertRowid)
-    });
-});
+);
 
 router.put(
     "/:id/:commentId/like",
     requireStudent,
-    (req, res) => {
-        refreshLifecycle();
-
-        const proposal = getProposal(req.params.id);
-
-        if (!proposal) {
-            return res.status(404).json({
-                error: "Proposal not found."
-            });
-        }
-
-        if (isProposalAuthor(proposal.id, req.user.id)) {
-            return res.status(403).json({
-                error: "Authors can only read comments on their own proposals."
-            });
-        }
-
-        if (proposal.status !== "support") {
-            return res.status(403).json({
-                error: "Interactions are closed for this proposal."
-            });
-        }
+    async (req, res) => {
+        const db = req.app.locals.turso;
 
         const commentId = Number(req.params.commentId);
         const { liked } = req.body || {};
 
-        if (
-            !Number.isSafeInteger(commentId) ||
-            commentId <= 0 ||
-            typeof liked !== "boolean"
-        ) {
-            return res.status(400).json({
-                error: "Invalid like request."
-            });
-        }
+        const result = await withTransaction(
+            db,
+            async transaction => {
+                await refreshLifecycle(
+                    db,
+                    Math.floor(Date.now() / 1000),
+                    transaction
+                );
 
-        const comment = db.prepare(`
-            SELECT id
-            FROM proposal_comments
-            WHERE id = ?
-            AND proposal_id = ?
-        `).get(commentId, proposal.id);
+                const proposal = await getProposal(
+                    transaction,
+                    req.params.id
+                );
 
-        if (!comment) {
-            return res.status(404).json({
-                error: "Comment not found."
-            });
-        }
+                if (!proposal) {
+                    return {
+                        status: 404,
+                        body: {
+                            error: "Proposal not found."
+                        }
+                    };
+                }
 
-        if (liked) {
-            db.prepare(`
-                INSERT OR IGNORE INTO proposal_comment_likes (
-                    comment_id,
-                    user_id
-                )
-                VALUES (?, ?)
-            `).run(commentId, req.user.id);
-        } else {
-            db.prepare(`
-                DELETE FROM proposal_comment_likes
-                WHERE comment_id = ?
-                AND user_id = ?
-            `).run(commentId, req.user.id);
-        }
+                const isAuthor = await isProposalAuthor(
+                    transaction,
+                    proposal.id,
+                    req.user.id
+                );
 
-        const result = db.prepare(`
-            SELECT COUNT(*) AS likes
-            FROM proposal_comment_likes
-            WHERE comment_id = ?
-        `).get(commentId);
+                if (isAuthor) {
+                    return {
+                        status: 403,
+                        body: {
+                            error: "Authors can only read comments on their own proposals."
+                        }
+                    };
+                }
 
-        res.json({
-            liked,
-            likes: result.likes
-        });
+                if (!isSupportOpen(proposal)) {
+                    return {
+                        status: 403,
+                        body: {
+                            error: "Interactions are closed for this proposal."
+                        }
+                    };
+                }
+
+                if (
+                    !Number.isSafeInteger(commentId) ||
+                    commentId <= 0 ||
+                    typeof liked !== "boolean"
+                ) {
+                    return {
+                        status: 400,
+                        body: {
+                            error: "Invalid like request."
+                        }
+                    };
+                }
+
+                const commentResult =
+                    await transaction.execute({
+                        sql: `
+                            SELECT id
+                            FROM proposal_comments
+                            WHERE id = ?
+                            AND proposal_id = ?
+                        `,
+                        args: [
+                            commentId,
+                            proposal.id
+                        ]
+                    });
+
+                if (!commentResult.rows[0]) {
+                    return {
+                        status: 404,
+                        body: {
+                            error: "Comment not found."
+                        }
+                    };
+                }
+
+                if (!isSupportOpen(proposal)) {
+                    return {
+                        status: 403,
+                        body: {
+                            error: "Interactions are closed for this proposal."
+                        }
+                    };
+                }
+
+                if (liked) {
+                    await transaction.execute({
+                        sql: `
+                            INSERT OR IGNORE INTO proposal_comment_likes (
+                                comment_id,
+                                user_id
+                            )
+                            VALUES (?, ?)
+                        `,
+                        args: [
+                            commentId,
+                            req.user.id
+                        ]
+                    });
+                } else {
+                    await transaction.execute({
+                        sql: `
+                            DELETE FROM proposal_comment_likes
+                            WHERE comment_id = ?
+                            AND user_id = ?
+                        `,
+                        args: [
+                            commentId,
+                            req.user.id
+                        ]
+                    });
+                }
+
+                const likesResult =
+                    await transaction.execute({
+                        sql: `
+                            SELECT COUNT(*) AS likes
+                            FROM proposal_comment_likes
+                            WHERE comment_id = ?
+                        `,
+                        args: [commentId]
+                    });
+
+                return {
+                    status: 200,
+                    body: {
+                        liked,
+                        likes: likesResult.rows[0].likes
+                    }
+                };
+            }
+        );
+
+        return res.status(result.status).json(result.body);
     }
 );
 

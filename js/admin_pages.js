@@ -4,9 +4,9 @@
     const isListPage = window.location.pathname
         .endsWith("/proposals_list_page.html");
 
-    const parameters = new URLSearchParams(
-        window.location.search
-    );
+    const parameters = new URLSearchParams(window.location.search);
+
+    const LIST_INTERVAL = 5000;
 
     let busy = false;
 
@@ -21,7 +21,9 @@
             response.headers.get("content-type") || "";
 
         if (!contentType.includes("application/json")) {
-            throw new Error("Invalid server response.");
+            const error = new Error("Invalid server response.");
+            error.status = response.status;
+            throw error;
         }
 
         const data = await response.json();
@@ -73,13 +75,9 @@
     }
 
     function setupHeader() {
-        const logoButton = replaceButton(
-            '.header-btn[aria-label="Logo"]'
-        );
+        const logoButton = replaceButton('.header-btn[aria-label="Logo"]');
 
-        const accountButton = replaceButton(
-            '.header-btn[aria-label="Account"]'
-        );
+        const accountButton = replaceButton('.header-btn[aria-label="Account"]');
 
         if (logoButton) {
             logoButton.addEventListener("click", () => {
@@ -129,13 +127,9 @@
     }
 
     function initializeListPage() {
-        const grid = document.querySelector(
-            ".proposals-grid"
-        );
+        const grid = document.querySelector(".proposals-grid");
 
-        const backButton = replaceButton(
-            '.header-btn[aria-label="Back"]'
-        );
+        const backButton = replaceButton('.header-btn[aria-label="Back"]');
 
         let loading = false;
         let previousSignature = null;
@@ -188,10 +182,7 @@
                     `/admin_aac/filtering_phase_page.html?id=${proposal.id}`;
             }
 
-            card.addEventListener(
-                "click",
-                openProposal
-            );
+            card.addEventListener("click", openProposal);
 
             card.addEventListener("keydown", event => {
                 if (
@@ -216,9 +207,9 @@
                     "/api/admin/proposals"
                 );
 
-                const signature = JSON.stringify(
-                    data.proposals
-                );
+                if (busy || document.hidden) return;
+
+                const signature = JSON.stringify(data.proposals);
 
                 if (signature === previousSignature) return;
 
@@ -238,9 +229,7 @@
                 }
 
                 data.proposals.forEach(proposal => {
-                    grid.appendChild(
-                        createCard(proposal)
-                    );
+                    grid.appendChild(createCard(proposal));
                 });
 
             } catch (error) {
@@ -264,17 +253,13 @@
 
         loadProposals();
 
-        setInterval(loadProposals, 1000);
+        setInterval(loadProposals, LIST_INTERVAL);
 
-        document.addEventListener(
-            "visibilitychange",
-            loadProposals
-        );
+        document.addEventListener("visibilitychange", loadProposals);
 
-        window.addEventListener(
-            "pageshow",
-            loadProposals
-        );
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) loadProposals();
+        });
     }
 
     function initializeFilteringPage() {
@@ -291,49 +276,27 @@
         const rejectButton = replaceButton("#rejectBtn");
         const backButton = replaceButton("#backBtn");
 
-        const addEntityButton = replaceButton(
-            "#addEntityBtn"
-        );
+        const addEntityButton = replaceButton("#addEntityBtn");
 
-        const approveSendButton = replaceButton(
-            ".popup-send-btn"
-        );
+        const approveSendButton = replaceButton(".popup-send-btn");
 
-        const rejectSendButton = replaceButton(
-            ".send-rejection-btn"
-        );
+        const rejectSendButton = replaceButton(".send-rejection-btn");
 
-        const mainContent = document.getElementById(
-            "mainContent"
-        );
+        const mainContent = document.getElementById("mainContent");
 
-        const mainFooter = document.getElementById(
-            "mainFooter"
-        );
+        const mainFooter = document.getElementById("mainFooter");
 
-        const rejectionContent = document.getElementById(
-            "rejectionContent"
-        );
+        const rejectionContent = document.getElementById("rejectionContent");
 
-        const rejectionFooter = document.getElementById(
-            "rejectionFooter"
-        );
+        const rejectionFooter = document.getElementById("rejectionFooter");
 
-        const acceptPopup = document.getElementById(
-            "acceptPopup"
-        );
+        const acceptPopup = document.getElementById("acceptPopup");
 
-        const entitiesContainer = document.getElementById(
-            "entitiesContainer"
-        );
+        const entitiesContainer = document.getElementById("entitiesContainer");
 
-        const rejectionInput = document.querySelector(
-            ".rejection-textarea"
-        );
+        const rejectionInput = document.querySelector(".rejection-textarea");
 
-        const popupNote = document.querySelector(
-            ".popup-note"
-        );
+        const popupNote = document.querySelector(".popup-note");
 
         const originalNote = popupNote.textContent.trim();
 
@@ -341,9 +304,7 @@
             ".popup-form-group"
         ).cloneNode(true);
 
-        const descriptionBox = document.querySelector(
-            ".description-box"
-        );
+        const descriptionBox = document.querySelector(".description-box");
 
         let entities = [];
         let ready = false;
@@ -378,9 +339,7 @@
                 getRows().length >= entities.length;
 
             getRows().forEach(row => {
-                row.querySelector(
-                    ".entity input"
-                ).disabled = disabled;
+                row.querySelector(".entity input").disabled = disabled;
             });
         }
 
@@ -404,13 +363,9 @@
             let duplicate = false;
 
             getRows().forEach(row => {
-                const entityInput = row.querySelector(
-                    ".entity input"
-                );
+                const entityInput = row.querySelector(".entity input");
 
-                const numberInput = row.querySelector(
-                    ".number input"
-                );
+                const numberInput = row.querySelector(".number input");
 
                 const value = entityInput.value.trim();
 
@@ -478,22 +433,16 @@
                 return;
             }
 
-            const quorum = calculateQuorum(
-                result.selected
-            );
+            const quorum = calculateQuorum(result.selected);
 
             popupNote.textContent =
                 `${originalNote} Required quorum: ${quorum} votes.`;
         }
 
         function setupEntityRow(row) {
-            const input = row.querySelector(
-                ".entity input"
-            );
+            const input = row.querySelector(".entity input");
 
-            const numberInput = row.querySelector(
-                ".number input"
-            );
+            const numberInput = row.querySelector(".number input");
 
             input.setAttribute(
                 "list",
@@ -505,15 +454,9 @@
 
             numberInput.readOnly = true;
 
-            input.addEventListener(
-                "input",
-                updateQuorum
-            );
+            input.addEventListener("input", updateQuorum);
 
-            input.addEventListener(
-                "change",
-                updateQuorum
-            );
+            input.addEventListener("change", updateQuorum);
         }
 
         function populateEntities() {
@@ -608,23 +551,15 @@
         });
 
         function renderProposal(proposal) {
-            document.querySelector(
-                ".proposal-title"
-            ).textContent = proposal.title;
+            document.querySelector(".proposal-title").textContent = proposal.title;
 
-            document.querySelector(
-                ".author-row-details span:last-child"
-            ).textContent = proposal.anonymous
+            document.querySelector(".author-row-details span:last-child").textContent = proposal.anonymous
                 ? `${proposal.author} (Anonymous publicly)`
                 : proposal.author;
 
-            document.querySelector(
-                ".topic-name"
-            ).textContent = proposal.topic;
+            document.querySelector(".topic-name").textContent = proposal.topic;
 
-            document.querySelector(
-                ".supports-count strong"
-            ).textContent =
+            document.querySelector(".supports-count strong").textContent =
                 `${proposal.supports} / ${proposal.support_threshold}`;
 
             fullDescription = proposal.description;
@@ -693,13 +628,9 @@
 
             const row = rowTemplate.cloneNode(true);
 
-            row.querySelector(
-                ".entity input"
-            ).value = "";
+            row.querySelector(".entity input").value = "";
 
-            row.querySelector(
-                ".number input"
-            ).value = "";
+            row.querySelector(".number input").value = "";
 
             entitiesContainer.appendChild(row);
 
@@ -734,9 +665,7 @@
                 return;
             }
 
-            const quorum = calculateQuorum(
-                result.selected
-            );
+            const quorum = calculateQuorum(result.selected);
 
             const confirmed = confirm(
                 `Approve this proposal?\n\nRequired quorum: ${quorum} votes.\n\nThe official voting phase will start immediately.`
@@ -748,7 +677,7 @@
             updateControls();
 
             try {
-                const data = await request(
+                await request(
                     `${endpoint}/approve`,
                     {
                         method: "POST",
@@ -761,10 +690,6 @@
                             )
                         })
                     }
-                );
-
-                alert(
-                    `${data.message}\n\nRequired quorum: ${data.quorum} votes.`
                 );
 
                 window.location.replace(listUrl);

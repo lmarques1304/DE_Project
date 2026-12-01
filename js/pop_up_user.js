@@ -249,6 +249,13 @@
         }
     ];
 
+    const PROPOSALS_INTERVAL = 5000;
+
+    let currentProposals = [];
+    let serverTime = 0;
+    let synchronizedAt = 0;
+    let nextPollAt = 0;
+    let nextDeadline = null;
     let currentUser = null;
     let previousSignature = "";
     let loading = false;
@@ -257,6 +264,38 @@
     let accountTrigger = null;
 
     const cardFooters = new Map();
+
+    function getCurrentTime() {
+        return serverTime + Math.floor(
+            (performance.now() - synchronizedAt) / 1000
+        );
+    }
+
+    function getNextDeadline(proposals, now) {
+        let nearest = null;
+
+        for (const proposal of proposals) {
+            const deadline = proposal.status === "support"
+                ? proposal.support_deadline
+                : proposal.status === "voting"
+                    ? proposal.voting_deadline
+                    : null;
+
+            if (
+                Number.isFinite(deadline) &&
+                deadline > now &&
+                (nearest === null || deadline < nearest)
+            ) {
+                nearest = deadline;
+            }
+        }
+
+        return nearest;
+    }
+
+    function scheduleNextPoll() {
+        nextPollAt = performance.now() + PROPOSALS_INTERVAL;
+    }
 
     async function request(url, options = {}) {
         const response = await fetch(url, {
@@ -293,6 +332,8 @@
     }
 
     function showMessage(message) {
+        currentProposals = [];
+        nextDeadline = null;
         previousSignature = "";
         cardFooters.clear();
         popupContent.replaceChildren();
@@ -499,21 +540,32 @@
         return card;
     }
 
+    function updateFooters(now) {
+        currentProposals.forEach(proposal => {
+            if (
+                proposal.status !== "support" &&
+                proposal.status !== "voting"
+            ) {
+                return;
+            }
+
+            const footer = cardFooters.get(proposal.id);
+
+            if (!footer) return;
+
+            const details = getProposalDetails(proposal, now);
+
+            if (footer.date.textContent !== details.date) {
+                footer.date.textContent = details.date;
+            }
+        });
+    }
+
     function renderProposals(proposals, now) {
         const signature = JSON.stringify(proposals);
 
         if (signature === previousSignature) {
-            proposals.forEach(proposal => {
-                const footer = cardFooters.get(proposal.id);
-
-                if (!footer) return;
-
-                const details = getProposalDetails(proposal, now);
-
-                footer.date.textContent = details.date;
-                footer.metrics.textContent = details.metrics;
-            });
-
+            updateFooters(now);
             return;
         }
 
@@ -601,10 +653,13 @@
                 return;
             }
 
-            renderProposals(
-                data.proposals,
-                data.now
-            );
+            currentProposals = data.proposals;
+            serverTime = data.now;
+            synchronizedAt = performance.now();
+            nextDeadline = getNextDeadline(currentProposals, serverTime);
+
+            renderProposals(currentProposals, getCurrentTime());
+
         } catch (error) {
             if (currentGeneration !== generation) return;
 
@@ -614,10 +669,39 @@
             }
 
             showMessage(error.message);
+
         } finally {
             if (currentGeneration === generation) {
                 loading = false;
+                scheduleNextPoll();
             }
+        }
+    }
+
+    function tick() {
+        if (
+            !isOpen() ||
+            loggingOut ||
+            document.hidden ||
+            currentUser?.role !== "student"
+        ) {
+            return;
+        }
+
+        const now = getCurrentTime();
+
+        updateFooters(now);
+
+        if (loading) return;
+
+        if (nextDeadline !== null && now >= nextDeadline) {
+            nextDeadline = null;
+            loadProposals();
+            return;
+        }
+
+        if (performance.now() >= nextPollAt) {
+            loadProposals();
         }
     }
 
@@ -673,6 +757,7 @@
             }
 
             await loadProposals();
+
         } catch (error) {
             if (currentGeneration !== generation) return;
 
@@ -692,6 +777,8 @@
         overlay.setAttribute("aria-hidden", "true");
 
         currentUser = null;
+        currentProposals = [];
+        nextDeadline = null;
         previousSignature = "";
         loading = false;
 
@@ -729,6 +816,7 @@
             closePopup(false);
 
             window.location.replace("/login.html");
+
         } catch (error) {
             if (error.status === 401) {
                 window.location.replace("/login.html");
@@ -736,8 +824,10 @@
             }
 
             alert(error.message);
+
         } finally {
             loggingOut = false;
+            nextPollAt = 0;
 
             logoutButton.disabled = false;
             closeButton.disabled = false;
@@ -834,5 +924,5 @@
         closePopup(false);
     });
 
-    setInterval(loadProposals, 1000);
+    setInterval(tick, 1000);
 })();
