@@ -163,7 +163,7 @@
         #accountPopupOverlay .logout-btn {
             background: #C05656;
             border: none;
-            color: white;
+            color: black;
             font-family: 'Inter', sans-serif;
             font-size: 1rem;
             font-weight: 600;
@@ -172,6 +172,7 @@
             cursor: pointer;
             text-align: center;
             width: 100%;
+            opacity: 100%;
         }
 
         #accountPopupOverlay button:disabled {
