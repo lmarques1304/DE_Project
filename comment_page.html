@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Comments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset e Layout Principal com DVG/Flexbox */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100dvh; /* Adapta-se dinamicamente à altura real do ecrã no telemóvel */
+            font-family: 'Inter', sans-serif;
+            background: white;
+            overflow: hidden; /* Impede scroll indesejado na página inteira */
+        }
+
+        .debate-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 410px;
+            height: 100dvh;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+        }
+
+         /* Header fixo no topo através do Flexbox */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background-color: #ffffff;
+            flex-shrink: 0; /* Impede que o header encolha */
+            z-index: 100;
+            border-bottom: 1px solid #EEEEEE;
+        }
+
+        /* Botões do header */
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .header-btn img {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+        }
+        
+        /* Conteúdo Principal Flexível (Ocupa o espaço livre entre header e footer) */
+        .content {
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow: hidden; /* Bloqueia scroll geral, o scroll aplica-se apenas na lista de comentários */
+        }
+
+        .theme-title {
+            font-size: 2rem;
+            font-weight: 400;
+            color: black;
+            flex-shrink: 0;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        /* Linha de Metadados (Autor e Tópico) */
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: black;
+            flex-shrink: 0;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .author-avatar-small {
+            width: 1.15rem;
+            height: 1.15rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .topic-name {
+            font-size: 0.75rem;
+            text-align: right;
+        }
+
+        /* Lista de Mensagens com Scroll Independente */
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 0.2rem;
+            scrollbar-width: none;
+        }
+
+        .messages-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .message-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .avatar {
+            width: 1.75rem;
+            height: 1.75rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .username {
+            font-size: 0.9rem;
+            color: black;
+        }
+
+        .likes {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .heart {
+            width: 1rem;
+            height: 0.9rem;
+            cursor: pointer;
+            object-fit: contain;
+            transition: transform 0.1s ease;
+        }
+
+        .heart:active {
+            transform: scale(1.2);
+        }
+
+        .message-body {
+            width: 100%;
+            min-height: 3.2rem;
+            background: #EEEEEE;
+            border-radius: 0.3rem;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            color: #333333;
+            line-height: 1.4;
+
+            /* Faz com que os "Enters" (quebras de linha) apareçam exatamente como foram escritos */
+            white-space: pre-wrap;
+
+            /* Obriga palavras gigantes ou textos sem espaços a quebrar linha e ficar dentro da caixa */
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        /* Footer Fixo no Fundo através do Flexbox */
+        .footer {
+            width: 100%;
+            background: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex-shrink: 0; /* Impede que o footer encolha */
+            z-index: 100;
+            box-shadow: 0 -0.2rem 0.5rem rgba(0,0,0,0.05);
+        }
+
+        .message-input {
+            width: 100%;
+            height: 3.5rem;
+            background: #D9D9D9;
+            border: none;
+            border-radius: 0.3rem;
+            padding: 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            color: black;
+            resize: none;
+            outline: none;
+        }
+
+        .message-input::placeholder {
+            color: #666666;
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-group {
+            display: flex;
+            background: #78C056;
+            padding: 0.2rem;
+            border-radius: 0.25rem;
+            gap: 0.2rem;
+        }
+
+        .toggle-btn {
+            background: #78C056;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.9rem;
+            border-radius: 0.2rem;
+            cursor: pointer;
+            color: black;
+            transition: background 0.2s ease;
+        }
+
+        .toggle-btn.active {
+            background: white;
+        }
+
+        .send-btn {
+            background: #78C056;
+            border: 2px solid #78C056;
+            color: black;
+            font-size: 1.15rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="debate-container">
+        <!-- Top Navigation / Header -->
+        <header class="header">
+            <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
+                <img src="back.svg" alt="Back">
+            </button>
+            <button class="header-btn" type="button" aria-label="Logo">
+                <img src="logo.svg" alt="Logo">
+            </button>
+            <button class="header-btn" type="button" aria-label="Account">
+                <img src="account.svg" alt="Account">
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="content">
+            <h1 class="theme-title">PROPOSAL TITLE</h1>
+
+            <div class="meta-row">
+                <div class="author-info">
+                    <span>Author:</span>
+                    <div class="author-avatar-small"></div>
+                    <span style="font-weight: 600;">Anonymous</span>
+                </div>
+                <span class="topic-name">Topic where it belongs</span>
+            </div>
+
+            <!-- Lista de Mensagens Vazia por predefinição -->
+            <div class="messages-list" id="debateMessagesList"></div>
+        </main>
+
+        <!-- Footer / Input Area -->
+        <footer class="footer">
+            <textarea class="message-input" placeholder="Type your message here..."></textarea>
+
+            <div class="footer-actions">
+                <div class="toggle-group">
+                    <button class="toggle-btn active" type="button">ANONYMOUS</button>
+                    <button class="toggle-btn" type="button">PUBLIC</button>
+                </div>
+                <button class="send-btn" type="button">SEND</button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Lógica para interatividade dos corações
+        function initInteractions() {
+            document.querySelectorAll('.heart').forEach(heart => {
+                heart.replaceWith(heart.cloneNode(true));
+            });
+
+            document.querySelectorAll('.heart').forEach(heart => {
+                heart.addEventListener('click', function () {
+                    const likesContainer = this.previousElementSibling;
+                    let count = parseInt(likesContainer.textContent);
+                    const isLiked = this.getAttribute('data-liked') === 'true';
+
+                    if (isLiked) {
+                        this.setAttribute('src', 'heart_black.svg');
+                        this.setAttribute('data-liked', 'false');
+                        likesContainer.textContent = count - 1;
+                    } else {
+                        this.setAttribute('src', 'heart_red.svg');
+                        this.setAttribute('data-liked', 'true');
+                        likesContainer.textContent = count + 1;
+                    }
+                });
+            });
+        }
+
+        // Lógica para o Toggle (Anonymous / Public)
+        document.querySelectorAll('.toggle-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Lógica para enviar a mensagem ao clicar no botão SEND
+        const sendBtn = document.querySelector('.send-btn');
+        const messageInput = document.querySelector('.message-input');
+        const debateListContainer = document.getElementById('debateMessagesList');
+
+        sendBtn.addEventListener('click', function () {
+            const text = messageInput.value.trim();
+            if (text === "") return;
+
+            const activeToggle = document.querySelector('.toggle-btn.active');
+            const authorName = activeToggle ? (activeToggle.textContent.toLowerCase() === 'anonymous' ? 'Anonymous' : 'User name') : 'Anonymous';
+
+            const newMessageHTML = `
+                <article class="message-card">
+                    <div class="message-header">
+                        <div class="user-info">
+                            <div class="avatar"></div>
+                            <span class="username">${authorName}</span>
+                        </div>
+                        <div class="likes">
+                            <span class="like-count">0</span>
+                            <img src="heart_black.svg" alt="Heart" class="heart" data-liked="false">
+                        </div>
+                    </div>
+                    <div class="message-body">${text}</div>
+                </article>
+            `;
+
+            debateListContainer.insertAdjacentHTML('beforeend', newMessageHTML);
+            debateListContainer.scrollTop = debateListContainer.scrollHeight;
+            messageInput.value = '';
+
+            initInteractions();
+        });
+
+        // Inicializar interações ao carregar a página
+        document.addEventListener("DOMContentLoaded", initInteractions);
+    </script>
+
+</body>
+
+</html>

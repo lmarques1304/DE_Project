@@ -1,0 +1,156 @@
+{
+    "home_page": {
+
+        "user":[
+            {
+                "id": 1,
+                "title": "Advanced InDesign Training",
+                "author": "Paulo Faria",
+                "topic": "Workshops and Skills",
+                "small_description": "Hands-on data analysis session using spreadsheets.",
+                "supports_needed": 50,
+                "deadline": "Ends in 2 days - 21 november",
+                "supportes": 24
+            }
+
+        ],
+        "proposals_to_support": [
+            {
+                "id": 2,
+                "title": "Advanced InDesign Training",
+                "author": "Sónia Matias",
+                "topic": "Workshops and Skills",
+                "small_description": "Hands-on data analysis session using spreadsheets.",
+                "big_description": "This workshop covers advanced formula management, pivot tables, and macros to empower students with essential data manipulation skills for academic and professional success.",
+                "deadline": "Ends in 2 days - 21 november",
+                "suports_needed": 50,
+                "supportes": 49
+            }
+        ],
+        "accepted_proposals": [
+            {
+                "id": 3,
+                "title": "Advanced Excel Training",
+                "author": "João Costa",
+                "entities": "NEI, AAC",
+                "topic": "Workshops and Skills",
+                "small_description": "Hands-on data analysis session using spreadsheets.",
+                "big_description": "This workshop covers advanced formula management, pivot tables, and macros to empower students with essential data manipulation skills for academic and professional success.",
+                "deadline": "Ends in 5 days - 24 november",
+                "votes in favor needed": 50,
+                "votes_in_favor": 5,
+                "votes_against": 2
+            },
+            {
+                "id": 6,
+                "title": "Healthy Campus Menu Options",
+                "author": "Ana Rita",
+                "entities": "NEI, AAC",
+                "topic": "Canteens and Food",
+                "small_description": "Introduce more vegetarian and vegan meals in university canteens.",
+                "big_description": "An initiative focused on expanding food options in campus cafeterias, offering diverse nutritional choices, allergen-friendly dishes, and sustainable locally-sourced ingredients to support student well-being.",
+                "deadline": "Ends in 3 days - 26 november",
+                "votes_in_favor": 12,
+                "votes_against": 1
+            },
+            {
+                "id": 7,
+                "title": "Public Speaking Masterclass",
+                "author": "Carlos Silva",
+                "entities": "NEI, AAC",
+                "topic": "Workshops and Skills",
+                "small_description": "Overcome stage fright and deliver engaging presentations.",
+                "big_description": "A practical seminar addressing body language, tone control, and structured storytelling to improve confidence when presenting projects in front of audiences.",
+                "deadline": "Ends in 7 days - 30 november",
+                "votes_in_favor": 4,
+                "votes_against": 25
+            }
+        ],
+        "confirmed_decisions": [
+            {
+                "id": 4,
+                "title": "Graphic Design Basics",
+                "author": "Anonymous",
+                "entities": "NEI, AAC",
+                "topic": "Workshops and Skills",
+                "small_description": "Intro to Canva and Adobe tools for campus projects.",
+                "big_description": "A comprehensive introductory session to visual composition, color theory, and digital asset creation using accessible design platforms for student associations.",
+                "votes_in_favor": 200,
+                "votes_against": 10
+            },
+            {
+                "id": 8,
+                "title": "Time Management Workshop",
+                "author": "Mariana Santos",
+                "entities": "NEI, AAC",
+                "topic": "Workshops and Skills",
+                "small_description": "Effective strategies to balance studies and personal life.",
+                "big_description": "This confirmed decision establishes a recurring seminar on productivity frameworks, task prioritization matrices, and beating academic burnout.",
+                "votes_in_favor": 475,
+                "votes_against": 108
+            }
+        ],
+        "cancelled_rejected_proposals": [
+            {
+                "id": 5,
+                "state": "cancelled",
+                "title": "VR Coding Sessions",
+                "author": "Anonymous",
+                "entities": "NEI, AAC",
+                "topic": "Workshops and Skills",
+                "small_description": "Using virtual reality headsets to learn programming.",
+                "big_description": "An experimental proposal to integrate VR hardware into coding tutorials. Rejected due to equipment budget constraints and limited hardware availability.",
+                "votes_in_favor": 125,
+                "votes_against": 500
+            },
+            {
+                "id": 9,
+                "state": "rejected",
+                "title": "Late Night Hackathon",
+                "author": "Beatriz Lima",
+                "topic": "Workshops and Skills",
+                "small_description": "24-hour non-stop programming competition on campus.",
+                "big_description": "A proposal for an overnight coding marathon. Rejected because campus security policies do not permit overnight building access without special administrative permits."
+            },
+            {
+                "id": 10,
+                "state": "rejected",
+                "title": "Robotics for Beginners",
+                "author": "Diogo Martins",
+                "topic": "Workshops and Skills",
+                "small_description": "Build basic robots using Arduino starter kits.",
+                "big_description": "Proposal focused on hardware assembly and robotics logic. Rejected owing to high individual kit costs that exceeded the semester department budget."
+            }
+        ]
+    },
+    "debate_page": {
+        "debate_messages": [
+            {
+                "id": 101,
+                "author": "Anonymous",
+                "text": "These workshops should be online.",
+                "likes": 77
+            },
+            {
+                "id": 102,
+                "author": "Maria Rita",
+                "text": "I think having them in the computer labs would be best!",
+                "likes": 85
+            }
+        ],
+        "most_liked_messages": [
+            {
+                "id": 201,
+                "author": "Anonymous",
+                "text": "We should get certificates of participation after finishing the workshops.",
+                "likes": 208
+            },
+            {
+                "id": 202,
+                "author": "Daniel Costa",
+                "text": "Please make sure they don't overlap with mandatory classes.",
+                "likes": 135
+            }
+        ]
+    }
+}

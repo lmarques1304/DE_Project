@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal to Support</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100dvh; /* Adapta-se dinamicamente à altura real do ecrã no telemóvel */
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: black;
+            overflow: hidden; /* Impede scroll indesejado na página inteira */
+        }
+
+        .proposal-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 410px;
+            height: 100dvh;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background-color: #ffffff;
+            flex-shrink: 0; /* Impede que o header encolha */
+            z-index: 100;
+            border-bottom: 1px solid #EEEEEE;
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .header-btn img {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+        }
+        
+        .content {
+            flex: 1; /* Ocupa todo o espaço vertical livre entre o header e o footer */
+            overflow-y: auto; /* O scroll acontece apenas aqui */
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .deadline-badge {
+            align-self: flex-start;
+            background: #FFFFFF;
+            border: 1px solid #B5B5B5;
+            color: black;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.3rem;
+        }
+
+        .proposal-title {
+            font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 0.75rem;
+            color: black;
+        }
+
+        .left-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            align-items: flex-start;
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .author-row-details {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .author-avatar {
+            width: 1.15rem;
+            height: 1.15rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .topic-and-supporters {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            gap: 0.4rem;
+        }
+
+        .topic-name {
+            font-size: 0.75rem;
+        }
+
+        .supports-needed-text {
+            font-size: 0.75rem;
+            color: #555555;
+        }
+
+        .supporters-count {
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .supporters-count strong {
+            font-weight: 700;
+        }
+
+        .description-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .section-heading {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .description-box {
+            width: 100%;
+            min-height: 15rem;
+            background: #FFFFFF;
+            border: 1px solid #B5B5B5;
+            border-radius: 0.3rem;
+            padding: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Footer fixo no fundo através do Flexbox */
+        .footer {
+            width: 100%;
+            background: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            box-shadow: 0 -0.2rem 0.5rem rgba(0,0,0,0.05);
+            flex-shrink: 0; /* Impede que o footer encolha */
+            z-index: 100;
+        }
+
+        .support-btn {
+            background: #78C056;
+            border: 2px solid #78C056;
+            color: black;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.15rem;
+            padding: 0.4rem 1.5rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+
+        .support-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .support-btn:active {
+            transform: scale(0.98);
+        }
+
+        .support-btn.supported {
+            background: #C2E1B1;
+            border-color: #C2E1B1;
+            color: #555555;
+        }
+
+        /* Overlay Branco com Opacidade 0.8 */
+        .waiting-overlay {
+            position: absolute;
+            top: 4.5rem; 
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 4.5rem);
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 2rem;
+            z-index: 90;
+            pointer-events: none;
+        }
+
+        .waiting-overlay.active {
+            display: flex;
+        }
+
+        .waiting-message {
+            color: #78C056;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            padding: 0 4rem;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="proposal-container">
+    <header class="header">
+        <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
+            <img src="back.svg" alt="Back">
+        </button>
+        <button class="header-btn" type="button" aria-label="Logo">
+            <img src="logo.svg" alt="Logo">
+        </button>
+        <button class="header-btn" type="button" aria-label="Account">
+            <img src="account.svg" alt="Account">
+        </button>
+    </header>   
+
+    <!-- Overlay de Espera -->
+    <div class="waiting-overlay" id="waitingOverlay">
+        <div class="waiting-message" style="background-color: white;">
+            WAITING FOR APPROVAL BY AAC<br>(has the minimum supports needed)
+        </div>
+    </div>
+
+    <main class="content">
+        <span class="deadline-badge" id="proposalDeadline">Loading deadline...</span>
+        <h1 class="proposal-title" id="proposalTitle">Loading...</h1>
+
+        <div class="meta-row">
+            <div class="left-meta">
+                <div class="author-info">
+                    <span id="authorEntities">Author: -</span>
+                    <div class="author-row-details">
+                        <div class="author-avatar"></div>
+                        <span id="proposalAuthor">Anonymous</span>
+                    </div>
+                </div>
+                <span class="supports-needed-text">Supports needed - <span id="supportsNeeded">50</span></span>
+            </div>
+            <div class="topic-and-supporters">
+                <span class="topic-name" id="proposalTopic">-</span>
+                <div class="supporters-count">
+                    <strong id="supportersCount">0</strong> supports
+                </div>
+            </div>
+        </div>
+
+        <div class="description-section">
+            <h2 class="section-heading">Description</h2>
+            <div class="description-box" id="proposalDescription">Loading description...</div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <button type="button" class="support-btn" id="supportActionBtn">SUPPORT</button>
+    </footer>
+</div>
+
+<script>
+    const supportBtn = document.getElementById('supportActionBtn');
+    const supportersCountEl = document.getElementById('supportersCount');
+    const supportsNeededEl = document.getElementById('supportsNeeded');
+    const waitingOverlay = document.getElementById('waitingOverlay');
+
+    let supportersCount = 0;
+    let supportsNeeded = 50;
+    let hasSupported = false;
+    let timeoutId = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const proposalId = parseInt(urlParams.get('id'));
+    const proposalType = urlParams.get('type');
+
+    async function loadSupportDetails() {
+        try {
+            const response = await fetch('default_values.json');
+            const data = await response.json();
+            const hp = data.home_page;
+
+            const allSupportProposals = [
+                ...(hp.proposals_to_support || []),
+                ...(hp.user || [])
+            ];
+
+            const foundProposal = allSupportProposals.find(p => p.id === proposalId);
+
+            if (foundProposal) {
+                document.getElementById('proposalDeadline').textContent = foundProposal.deadline || "Open for support";
+                document.getElementById('proposalTitle').textContent = foundProposal.title;
+                document.getElementById('proposalAuthor').textContent = foundProposal.author || "Anonymous";
+                document.getElementById('authorEntities').textContent = `Author: ${foundProposal.entities || 'AAC'}`;
+                document.getElementById('proposalTopic').textContent = foundProposal.topic || "General";
+                document.getElementById('proposalDescription').textContent = foundProposal.big_description || foundProposal.small_description;
+
+                supportersCount = foundProposal.supportes || 0;
+                supportersCountEl.textContent = supportersCount;
+
+                const needed = foundProposal.supports_needed !== undefined ? foundProposal.supports_needed : foundProposal.suports_needed;
+                if (needed !== undefined && supportsNeededEl) {
+                    supportsNeeded = needed;
+                    supportsNeededEl.textContent = supportsNeeded;
+                }
+
+                checkSupportsLimit(false); 
+            } else {
+                document.getElementById('proposalTitle').textContent = "Proposal not found";
+            }
+        } catch (error) {
+            console.error("Erro ao carregar detalhes:", error);
+        }
+    }
+
+    function checkSupportsLimit(withDelay = true) {
+        if (supportersCount >= supportsNeeded) {
+            if (withDelay) {
+                if (timeoutId) clearTimeout(timeoutId);
+                
+                timeoutId = setTimeout(() => {
+                    if (supportersCount >= supportsNeeded) {
+                        waitingOverlay.classList.add('active');
+                    }
+                }, 1000);
+            } else {
+                waitingOverlay.classList.add('active');
+            }
+        } else {
+            if (timeoutId) clearTimeout(timeoutId);
+            waitingOverlay.classList.remove('active');
+        }
+    }
+
+    supportBtn.addEventListener('click', () => {
+        if (!hasSupported) {
+            supportersCount++;
+            hasSupported = true;
+            supportBtn.textContent = "SUPPORTED";
+            supportBtn.classList.add('supported');
+        } else {
+            supportersCount--;
+            hasSupported = false;
+            supportBtn.textContent = "SUPPORT";
+            supportBtn.classList.remove('supported');
+        }
+        supportersCountEl.textContent = supportersCount;
+
+        checkSupportsLimit(true);
+    });
+
+    document.addEventListener("DOMContentLoaded", loadSupportDetails);
+</script>
+
+</body>
+</html>

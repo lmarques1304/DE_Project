@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Details (Author View)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset e Configuração Global com DVH/Flexbox */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100dvh; /* Adapta-se dinamicamente à altura real do ecrã no telemóvel */
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: black;
+            overflow: hidden; /* Impede scroll indesejado na página inteira */
+        }
+
+        /* Contentor Principal */
+        .proposal-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 410px;
+            height: 100dvh;
+            margin: 0 auto;
+            position: relative;
+            background: white;
+        }
+
+        /* Header fixo no topo através do Flexbox */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background-color: #ffffff;
+            flex-shrink: 0; /* Impede que o header encolha */
+            z-index: 100;
+            border-bottom: 1px solid #EEEEEE;
+        }
+
+       /* Botões do header */
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .header-btn img {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+        }
+        
+        /* Conteúdo Principal Flexível (Ocupa o espaço livre entre header e footer) */
+        .content {
+            flex: 1;
+            overflow-y: auto; /* O scroll aplica-se apenas no conteúdo central */
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            scrollbar-width: none;
+        }
+
+        .content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Título da Proposta */
+        .proposal-title {
+            font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        /* Informações do Autor e Tópico */
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 0.75rem;
+            color: black;
+        }
+
+        .left-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            align-items: flex-start;
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .author-row-details {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .author-avatar {
+            width: 1.15rem;
+            height: 1.15rem;
+            background: #EEEEEE;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .topic-and-supporters {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            gap: 0.4rem;
+        }
+
+        .topic-name {
+            font-size: 0.75rem;
+        }
+
+        .supports-needed-text {
+            font-size: 0.75rem;
+            color: #555555;
+        }
+
+        .supports-count {
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .supports-count strong {
+            font-weight: 700;
+        }
+
+        /* Secção de Descrição */
+        .description-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .section-heading {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .description-box {
+            width: 100%;
+            min-height: 15rem;
+            background: #EEEEEE;
+            border-radius: 0.3rem;
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: #333333;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        /* Footer Fixo no Fundo através do Flexbox */
+        .footer {
+            width: 100%;
+            background: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0; /* Impede que o footer encolha */
+            z-index: 100;
+            box-shadow: 0 -0.2rem 0.5rem rgba(0,0,0,0.05);
+        }
+
+        .comments-tab {
+            background: none;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            color: black;
+            cursor: pointer;
+            padding: 0.35rem 0.5rem;
+            border-bottom: 2px solid #78C056;
+            letter-spacing: 0.02em;
+        }
+
+        .change-proposal-btn {
+            background: #78C056;
+            border: none;
+            color: black;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            padding: 0.5rem 1rem;
+            border-radius: 0.35rem;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.1s ease;
+            letter-spacing: 0.01em;
+        }
+
+        .change-proposal-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .change-proposal-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="proposal-container">
+    <!-- Top Navigation / Header -->
+    <header class="header">
+        <button class="header-btn" type="button" aria-label="Back" onclick="window.location.href='../home_page.html'">
+            <img src="../back.svg" alt="Back">
+        </button>
+        <button class="header-btn" type="button" aria-label="Logo">
+            <img src="../logo.svg" alt="Logo">
+        </button>
+        <button class="header-btn" type="button" aria-label="Account">
+            <img src="../account.svg" alt="Account">
+        </button>
+    </header>   
+
+    <!-- Conteúdo Principal Scrollável -->
+    <main class="content">
+        <h1 class="proposal-title">PROPOSAL TITLE</h1>
+
+        <!-- Linha de Metadados -->
+        <div class="meta-row">
+            <div class="left-meta">
+                <div class="author-info">
+                    <span id="authorEntities">Author: -</span>
+                    <div class="author-row-details">
+                        <div class="author-avatar"></div>
+                        <span id="proposalAuthor">Anonymous</span>
+                    </div>
+                </div>
+                <span class="supports-needed-text">Supports needed - <span id="supportsNeeded">50</span></span>
+            </div>
+            <div class="topic-and-supporters">
+                <span class="topic-name" id="proposalTopic">Topic where it belongs</span>
+                <div class="supports-count">
+                    <strong id="supportsCount">24</strong> supports
+                </div>
+            </div>
+        </div>
+
+        <!-- Descrição e Caixa -->
+        <div class="description-section">
+            <h2 class="section-heading">Description</h2>
+            <div class="description-box">
+                <!-- O conteúdo detalhado da proposta entra aqui -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Fixo com Comentários e Editar Proposta -->
+    <footer class="footer">
+        <button type="button" class="comments-tab" id="commentsBtn">COMMENTS</button>
+        <button type="button" class="change-proposal-btn" id="changeProposalBtn">CHANGE PROPOSAL</button>
+    </footer>
+</div>
+
+<script>
+    const commentsBtn = document.getElementById('commentsBtn');
+    commentsBtn.addEventListener('click', function() {
+        window.location.href = 'comment_page_author.html';
+    });
+
+    const changeProposalBtn = document.getElementById('changeProposalBtn');
+    changeProposalBtn.addEventListener('click', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const proposalId = urlParams.get('id') || 1;
+        window.location.href = `change_proposal_page.html?id=${proposalId}`;
+    });
+
+   window.addEventListener('DOMContentLoaded', async () => {
+        const titleEl = document.querySelector('.proposal-title');
+        const descEl = document.querySelector('.description-box');
+        const authorEl = document.getElementById('proposalAuthor');
+        const authorEntitiesEl = document.getElementById('authorEntities');
+        const topicEl = document.getElementById('proposalTopic');
+        const supportsEl = document.getElementById('supportsCount');
+        const supportsNeededEl = document.getElementById('supportsNeeded');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const proposalId = urlParams.get('id') || 1;
+
+        // Verifica se existem alterações guardadas no localStorage para este ID específico
+        const updatedTitle = localStorage.getItem(`proposal_title_${proposalId}`);
+        const updatedDesc = localStorage.getItem(`proposal_description_${proposalId}`);
+        const updatedAuthor = localStorage.getItem(`proposal_author_${proposalId}`);
+        const updatedTopic = localStorage.getItem(`proposal_topic_${proposalId}`);
+
+        try {
+            const response = await fetch('../default_values.json');
+            const data = await response.json();
+            const hp = data.home_page;
+            
+            const allProposals = [...(hp.user || []), ...(hp.proposals_to_support || [])];
+            const found = allProposals.find(p => p.id == proposalId) || (hp.user ? hp.user[0] : null);
+
+            if (found) {
+                // Se houver dados no localStorage, usa-os; caso contrário, usa os do JSON
+                titleEl.textContent = updatedTitle || found.title;
+                descEl.textContent = updatedDesc || found.big_description || found.small_description;
+                authorEl.textContent = updatedAuthor || found.author || "Anonymous";
+
+                if (authorEntitiesEl) {
+                    authorEntitiesEl.textContent = `Author: ${found.entities || 'AAC'}`;
+                }
+                if (topicEl) {
+                    topicEl.textContent = updatedTopic || found.topic || "Workshops and Skills";
+                }
+                if (supportsEl && found.supportes !== undefined) {
+                    supportsEl.textContent = found.supportes;
+                }
+                if (supportsNeededEl && (found.supports_needed !== undefined || found.suports_needed !== undefined)) {
+                    supportsNeededEl.textContent = found.supports_needed !== undefined ? found.supports_needed : found.suports_needed;
+                }
+            }
+        } catch (err) {
+            console.error("Erro ao carregar do JSON:", err);
+            // Fallback se falhar o fetch mas houver dados guardados
+            if (updatedTitle) titleEl.textContent = updatedTitle;
+            if (updatedDesc) descEl.textContent = updatedDesc;
+            if (updatedAuthor) authorEl.textContent = updatedAuthor;
+            if (topicEl && updatedTopic) topicEl.textContent = updatedTopic;
+        }
+    });
+</script>
+</body>
+</html>
