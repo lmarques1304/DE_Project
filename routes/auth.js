@@ -12,13 +12,6 @@ const VERIFICATION_DURATION = HOUR;
 const EMAIL_LIMIT = 30;
 const MAX_LIMIT_KEYS = 10000;
 
-const studentDomains = (
-    process.env.STUDENT_EMAIL_DOMAINS || "student.uc.pt"
-)
-    .split(",")
-    .map(domain => domain.trim().toLowerCase())
-    .filter(Boolean);
-
 const limits = new Map();
 let nextCleanup = 0;
 let passwordOperations = 0;
@@ -315,12 +308,6 @@ router.post("/register", async (req, res) => {
     if (!validEmail(cleanEmail)) {
         return res.status(400).json({
             error: "Please enter a valid email address."
-        });
-    }
-
-    if (!studentDomains.includes(cleanEmail.split("@")[1])) {
-        return res.status(400).json({
-            error: "Please use your University of Coimbra student email."
         });
     }
 
