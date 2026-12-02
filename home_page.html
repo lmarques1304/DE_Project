@@ -428,8 +428,21 @@
         </div>
     </div>
 
-    <script src="js/home_page.js" defer></script>
     <script>
+        // Deteta se a página foi carregada através de um Refresh (recarregamento) antes de carregar os dados
+        (function() {
+            const perfEntries = performance.getEntriesByType("navigation");
+            const isReload = perfEntries.length > 0 && perfEntries[0].type === "reload";
+
+            if (isReload) {
+                Object.keys(localStorage).forEach(key => {
+                    if (key.startsWith('proposal_')) {
+                        localStorage.removeItem(key);
+                    }
+                });
+            }
+        })();
+
         // Lógica para abrir/fechar o pop-up do utilizador
         const accountBtn = document.getElementById('accountBtn');
         const userPopupOverlay = document.getElementById('userPopupOverlay');
@@ -462,7 +475,7 @@
             });
         });
 
-       async function loadHomePageData() {
+        async function loadHomePageData() {
             try {
                 const response = await fetch('default_values.json');
                 const data = await response.json();
@@ -499,7 +512,7 @@
                     userContainer.innerHTML = `<div class="no-proposal-msg">No proposal here</div>`;
                 }
 
-                // 1. Proposals to Support
+                // 1. Proposals to Support -> support_page.html
                 populateCarousel('support-carousel', (hp.proposals_to_support || []).map(getProposalData), card => {
                     return `<button type="button" class="card bordered" onclick="window.location.href='support_page.html?id=${card.id}&type=support'">
                         <div>
@@ -510,7 +523,43 @@
                     </button>`;
                 });
 
-                // (Repete o mesmo .map(getProposalData) para os outros carrosséis se necessário...)
+                // 2. Accepted Proposals -> accepted_proposal_page.html
+                populateCarousel('accepted-carousel', (hp.accepted_proposals || []).map(getProposalData), card => {
+                    return `<button type="button" class="card" onclick="window.location.href='accepted_proposal_page.html?id=${card.id}&type=accepted'">
+                        <div>
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-desc">${card.small_description}</div>
+                        </div>
+                        <div class="card-footer">${card.deadline}</div>
+                    </button>`;
+                });
+
+                // 3. Confirmed Decisions -> confirmed_proposal_page.html
+                populateCarousel('confirmed-carousel', (hp.confirmed_decisions || []).map(getProposalData), card => {
+                    return `<button type="button" class="card success" onclick="window.location.href='confirmed_proposal_page.html?id=${card.id}&type=confirmed'">
+                        <div>
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-desc">${card.small_description}</div>
+                        </div>
+                    </button>`;
+                });
+
+                // 4. Cancelled & Rejected Proposals -> rejected_proposal_page.html ou cancelled_proposal_page.html
+                populateCarousel('cancelled-carousel', (hp.cancelled_rejected_proposals || []).map(getProposalData), card => {
+                    const isRejected = card.state === "rejected";
+                    const cardClass = isRejected ? "card danger" : "card";
+                    const titleClass = isRejected ? "card-title" : "card-title muted";
+                    const descClass = isRejected ? "card-desc" : "card-desc muted";
+                    
+                    const targetPage = isRejected ? 'rejected_proposal_page.html' : 'cancelled_proposal_page.html';
+
+                    return `<button type="button" class="${cardClass}" onclick="window.location.href='${targetPage}?id=${card.id}&type=cancelled_rejected'">
+                        <div>
+                            <div class="${titleClass}">${card.title}</div>
+                            <div class="${descClass}">${card.small_description}</div>
+                        </div>
+                    </button>`;
+                });
 
             } catch (error) {
                 console.error("Erro ao carregar o JSON:", error);
@@ -532,22 +581,6 @@
         }
 
         document.addEventListener("DOMContentLoaded", loadHomePageData);
-    
-    // Detecta se a página foi carregada através de um Refresh (recarregamento)
-    window.addEventListener('load', () => {
-        // Verifica a navegação através da Performance API do browser
-        const perfEntries = performance.getEntriesByType("navigation");
-        const isReload = perfEntries.length > 0 && perfEntries[0].type === "reload";
-
-        if (isReload) {
-            // Se foi dado refresh na Home Page, limpa todas as alterações guardadas no localStorage
-            Object.keys(localStorage).forEach(key => {
-                if (key.startsWith('proposal_')) {
-                    localStorage.removeItem(key);
-                }
-            });
-        }
-    });
     </script>
 </body>
 </html>
