@@ -4,12 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rejected Proposal</title>
-
-    <script src="js/voting_pages.js" defer></script>
-    <script src="/js/pop_up_user.js" defer></script>
-
     <style>
-        /* Reset e Configuração Global */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -20,12 +15,11 @@
             width: 100%;
             height: 100%;
             font-family: 'Inter', sans-serif;
-            background: rgba(252, 90, 90, 0.46); /* Fundo vermelho em todo o body */
+            background: white;
             color: black;
             overflow: hidden;
         }
 
-        /* Contentor Principal (Proporção de Telemóvel) */
         .proposal-container {
             display: flex;
             flex-direction: column;
@@ -34,10 +28,9 @@
             height: 100vh;
             margin: 0 auto;
             position: relative;
-            background: transparent;
+            background: white;
         }
 
-        /* Header fixo no topo com exatamente o mesmo tom de vermelho do background */
         .header {
             display: flex;
             justify-content: space-between;
@@ -49,11 +42,10 @@
             top: 0;
             left: 50%;
             transform: translateX(-50%);
-            background-color: rgb(253, 139, 139);
+            background-color: #ffffff;
             z-index: 100;
         }
 
-        /* Botões do header */
         .header-btn {
             background: none;
             border: none;
@@ -67,7 +59,6 @@
             height: 2rem;
         }
         
-        /* Conteúdo Principal Scrollável (com espaço em baixo para o footer fixo) */
         .content {
             flex: 1;
             overflow-y: auto;
@@ -76,23 +67,32 @@
             flex-direction: column;
             gap: 1.25rem;
             padding-top: 5rem;
-            padding-bottom: 7.5rem; /* Espaço extra para o footer com título e botão */
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* Internet Explorer 10+ */
+            padding-bottom: 6rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         .content::-webkit-scrollbar {
-            display: none; /* Chrome, Safari e Opera */
+            display: none;
         }
 
-        /* Título da Proposta */
+        .status-badge {
+            align-self: flex-start;
+            background: #FDA8A6;
+            color: black;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 0.3rem;
+            text-transform: uppercase;
+        }
+
         .proposal-title {
             font-size: 2rem;
             font-weight: 400;
             line-height: 1.1;
         }
 
-        /* Informações do Autor e Tópico */
         .meta-row {
             display: flex;
             justify-content: space-between;
@@ -121,12 +121,14 @@
             flex-shrink: 0;
         }
 
-        .topic-name {
-            font-size: 0.75rem;
+        .topic-and-votes {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
             text-align: right;
+            gap: 0.4rem;
         }
 
-        /* Secção da Caixa de Descrição */
         .description-section {
             display: flex;
             flex-direction: column;
@@ -139,53 +141,43 @@
         }
 
         .description-box {
-            position: relative;
             width: 100%;
-            height: 33rem;
-            background: rgba(252, 90, 90, 0.46);
-            border: 1.5px solid rgba(218, 0, 0, 0.3);
+            min-height: 15rem;
+            background: #FDA8A6;
             border-radius: 0.3rem;
-            padding: 1.5rem;
+            padding: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
         }
 
-        /* Footer Fixo em Baixo com REJECTED PROPOSAL e Botão */
-        .footer-rejected {
+        /* Rodapé fixo com o botão de download */
+        .footer {
             position: absolute;
             bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
+            left: 0;
             width: 100%;
             max-width: 410px;
-            background-color: rgb(253, 139, 139); /* Mesmo tom opaco do header para o texto não sobrepor ao fazer scroll */
-            padding: 1rem 1.5rem 1.25rem;
+            padding: 1rem 1.5rem;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 0.5rem;
+            box-shadow: 0 -0.2rem 0.5rem rgba(0,0,0,0.05);
             z-index: 100;
         }
 
-        .rejected-title {
-            color: #DA0000;
-            font-size: 1.35rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            text-align: center;
-        }
-
-        /* Botão Download Justification */
         .download-btn {
-            background: #DA0000;
-            border: 2px solid #DA0000;
+            background: #E50914; /* Vermelho forte idêntico ao da imagem */
+            border: none;
             color: white;
             font-family: 'Inter', sans-serif;
-            font-size: 1rem;
-            padding: 0.5rem 1.15rem;
-            border-radius: 0.3rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            border-radius: 0.35rem;
             cursor: pointer;
-            text-transform: uppercase;
+            text-align: center;
             transition: filter 0.15s ease, transform 0.1s ease;
         }
 
@@ -201,7 +193,6 @@
 <body>
 
 <div class="proposal-container">
-    <!-- Top Navigation / Header -->
     <header class="header">
         <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
             <img src="back.svg" alt="Back">
@@ -214,35 +205,68 @@
         </button>
     </header>   
 
-    <!-- Conteúdo Principal Scrollável -->
     <main class="content">
-        <h1 class="proposal-title">PROPOSAL TITLE</h1>
+        <span class="status-badge">Rejected by AAC</span>
+        <h1 class="proposal-title" id="proposalTitle">Loading...</h1>
 
-        <!-- Linha de Metadados -->
         <div class="meta-row">
             <div class="author-info">
-                <span>Author:</span>
+                <span id="authorEntities">Author: -</span>
                 <div class="author-row-details">
                     <div class="author-avatar"></div>
-                    <span>Anonymous</span>
+                    <span id="proposalAuthor">Anonymous</span>
                 </div>
             </div>
-            <span class="topic-name">Topic where it belongs</span>
+            <div class="topic-and-votes">
+                <span class="topic-name" id="proposalTopic">-</span>
+            </div>
         </div>
 
-        <!-- Descrição e Caixa -->
         <div class="description-section">
-            <h2 class="section-heading">Description</h2>
-            <div class="description-box"></div>
+            <h2 class="section-heading">Description & Reason</h2>
+            <div class="description-box" id="proposalDescription">Loading description...</div>
         </div>
     </main>
 
-    <!-- Footer Fixo em Baixo -->
-    <footer class="footer-rejected">
-        <div class="rejected-title">REJECTED PROPOSAL</div>
-        <button type="button" class="download-btn">DOWNLOAD JUSTIFICATION</button>
+    <footer class="footer">
+        <button type="button" class="download-btn" id="downloadBtn">DOWNLOAD JUSTIFICATION</button>
     </footer>
 </div>
 
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const proposalId = parseInt(urlParams.get('id'));
+
+    async function loadRejectedDetails() {
+        try {
+            const response = await fetch('default_values.json');
+            const data = await response.json();
+            const list = data.home_page.cancelled_rejected_proposals || [];
+            const foundProposal = list.find(p => p.id === proposalId);
+
+            if (foundProposal) {
+                document.getElementById('proposalTitle').textContent = foundProposal.title;
+                document.getElementById('proposalAuthor').textContent = foundProposal.author || "Anonymous";
+                document.getElementById('authorEntities').textContent = `Author: ${foundProposal.entities || 'AAC'}`;
+                document.getElementById('proposalTopic').textContent = foundProposal.topic || "General";
+                document.getElementById('proposalDescription').textContent = foundProposal.big_description || foundProposal.small_description;
+            } else {
+                document.getElementById('proposalTitle').textContent = "Proposal not found";
+            }
+        } catch (error) {
+            console.error("Erro ao carregar detalhes:", error);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadRejectedDetails);
+
+    // Ação do botão de download (simulação ou link real para ficheiro)
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+        alert("Downloading justification document...");
+        // Aqui podes associar a lógica real para sacar o PDF/documento se necessário.
+    });
+</script>
+
 </body>
 </html>
+```[cite: 5]

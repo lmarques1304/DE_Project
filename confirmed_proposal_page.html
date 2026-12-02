@@ -4,12 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Confirmed Decision</title>
-
-    <script src="js/voting_pages.js" defer></script> 
-    <script src="/js/pop_up_user.js" defer></script>
-
     <style>
-        /* Reset e Configuração Global */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -20,12 +15,11 @@
             width: 100%;
             height: 100%;
             font-family: 'Inter', sans-serif;
-            background: rgba(120, 192, 86, 0.46); /* Fundo verde em todo o body */
+            background: white;
             color: black;
             overflow: hidden;
         }
 
-        /* Contentor Principal (Proporção de Telemóvel) */
         .proposal-container {
             display: flex;
             flex-direction: column;
@@ -34,10 +28,9 @@
             height: 100vh;
             margin: 0 auto;
             position: relative;
-            background: transparent;
+            background: white;
         }
 
-        /* Header fixo no topo com exatamente o mesmo tom de verde do background */
         .header {
             display: flex;
             justify-content: space-between;
@@ -49,11 +42,10 @@
             top: 0;
             left: 50%;
             transform: translateX(-50%);
-            background-color: rgb(159, 210, 135);
+            background-color: #ffffff;
             z-index: 100;
         }
 
-        /* Botões do header */
         .header-btn {
             background: none;
             border: none;
@@ -67,7 +59,6 @@
             height: 2rem;
         }
         
-        /* Conteúdo Principal Scrollável (com espaço em baixo para o footer fixo) */
         .content {
             flex: 1;
             overflow-y: auto;
@@ -76,23 +67,32 @@
             flex-direction: column;
             gap: 1.25rem;
             padding-top: 5rem;
-            padding-bottom: 5.5rem;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* Internet Explorer 10+ */
+            padding-bottom: 2.5rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         .content::-webkit-scrollbar {
-            display: none; /* Chrome, Safari e Opera */
+            display: none;
         }
 
-        /* Título da Proposta */
+        .status-badge {
+            align-self: flex-start;
+            background: #C2E1B1;
+            color: black;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 0.3rem;
+            text-transform: uppercase;
+        }
+
         .proposal-title {
             font-size: 2rem;
             font-weight: 400;
             line-height: 1.1;
         }
 
-        /* Informações do Autor, Tópico e Votos */
         .meta-row {
             display: flex;
             justify-content: space-between;
@@ -129,10 +129,6 @@
             gap: 0.4rem;
         }
 
-        .topic-name {
-            font-size: 0.75rem;
-        }
-
         .votes-count {
             font-size: 0.75rem;
             line-height: 1.2;
@@ -142,7 +138,6 @@
             font-weight: 700;
         }
 
-        /* Secção da Caixa de Descrição */
         .description-section {
             display: flex;
             flex-direction: column;
@@ -155,46 +150,19 @@
         }
 
         .description-box {
-            position: relative;
             width: 100%;
-            height: 33rem;
-            background: rgba(120, 192, 86, 0.46);
-            border: 1.5px solid rgba(120, 192, 86, 0.6);
+            min-height: 15rem;
+            background: #C2E1B1;
             border-radius: 0.3rem;
-            padding: 1.5rem;
-        }
-
-        /* Footer Fixo em Baixo com CONFIRMED DECISION */
-        .footer-confirmed {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 410px;
-            background-color: rgb(162, 214, 137); /* Mesmo tom sólido do header para evitar sobreposição visual ao fazer scroll */
-            padding: 1rem 1.5rem 1.25rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-        }
-
-        .confirmed-title {
-            color: #438a21;
-            font-size: 1.35rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            text-align: center;
+            padding: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
         }
     </style>
 </head>
 <body>
 
 <div class="proposal-container">
-    <!-- Top Navigation / Header -->
     <header class="header">
         <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
             <img src="back.svg" alt="Back">
@@ -207,40 +175,63 @@
         </button>
     </header>   
 
-    <!-- Conteúdo Principal Scrollável -->
     <main class="content">
-        <h1 class="proposal-title">PROPOSAL TITLE</h1>
+        <span class="status-badge">Confirmed Decision</span>
+        <h1 class="proposal-title" id="proposalTitle">Loading...</h1>
 
-        <!-- Linha de Metadados -->
         <div class="meta-row">
             <div class="author-info">
-                <span>Author: Entities</span>
+                <span id="authorEntities">Author: -</span>
                 <div class="author-row-details">
                     <div class="author-avatar"></div>
-                    <span>Anonymous</span>
+                    <span id="proposalAuthor">Anonymous</span>
                 </div>
             </div>
             <div class="topic-and-votes">
-                <span class="topic-name">Topic where it belongs</span>
+                <span class="topic-name" id="proposalTopic">-</span>
                 <div class="votes-count">
-                    <strong>200</strong> votes in favor<br>
-                    <strong>10</strong> votes against
+                    <strong id="favorCount">0</strong> votes in favor<br>
+                    <strong id="againstCount">0</strong> votes against
                 </div>
             </div>
         </div>
 
-        <!-- Descrição e Caixa -->
         <div class="description-section">
             <h2 class="section-heading">Description</h2>
-            <div class="description-box"></div>
+            <div class="description-box" id="proposalDescription">Loading description...</div>
         </div>
     </main>
-
-    <!-- Footer Fixo em Baixo -->
-    <footer class="footer-confirmed">
-        <div class="confirmed-title">CONFIRMED DECISION</div>
-    </footer>
 </div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const proposalId = parseInt(urlParams.get('id'));
+
+    async function loadConfirmedDetails() {
+        try {
+            const response = await fetch('default_values.json');
+            const data = await response.json();
+            const list = data.home_page.confirmed_decisions || [];
+            const foundProposal = list.find(p => p.id === proposalId);
+
+            if (foundProposal) {
+                document.getElementById('proposalTitle').textContent = foundProposal.title;
+                document.getElementById('proposalAuthor').textContent = foundProposal.author || "Anonymous";
+                document.getElementById('authorEntities').textContent = `Author: ${foundProposal.entities || 'AAC'}`;
+                document.getElementById('proposalTopic').textContent = foundProposal.topic || "General";
+                document.getElementById('proposalDescription').textContent = foundProposal.big_description || foundProposal.small_description;
+                document.getElementById('favorCount').textContent = foundProposal.votes_in_favor || 0;
+                document.getElementById('againstCount').textContent = foundProposal.votes_against || 0;
+            } else {
+                document.getElementById('proposalTitle').textContent = "Proposal not found";
+            }
+        } catch (error) {
+            console.error("Erro ao carregar detalhes:", error);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadConfirmedDetails);
+</script>
 
 </body>
 </html>

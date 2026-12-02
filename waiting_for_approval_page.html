@@ -4,12 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Waiting for Approval</title>
-
-    <script src="../js/author_pages.js" defer></script>
-    <script src="/js/pop_up_user.js" defer></script>
-
     <style>
-        /* Reset e Configuração Global */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -25,7 +20,6 @@
             overflow: hidden;
         }
 
-        /* Contentor Principal (Proporção de Telemóvel) */
         .proposal-container {
             display: flex;
             flex-direction: column;
@@ -37,7 +31,6 @@
             background: white;
         }
 
-        /* Header fixo no topo */
         .header {
             display: flex;
             justify-content: space-between;
@@ -53,7 +46,6 @@
             z-index: 100;
         }
 
-        /* Botões do header */
         .header-btn {
             background: none;
             border: none;
@@ -67,7 +59,6 @@
             height: 2rem;
         }
         
-        /* Conteúdo Principal Scrollável sem barra de scroll */
         .content {
             flex: 1;
             overflow-y: auto;
@@ -77,27 +68,24 @@
             gap: 1.25rem;
             padding-top: 5rem;
             padding-bottom: 2rem;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* Internet Explorer 10+ */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         .content::-webkit-scrollbar {
-            display: none; /* Chrome, Safari e Opera */
+            display: none;
         }
 
-        /* Texto esmaecido */
         .muted-text {
             color: rgba(196.15, 196.15, 196.15, 0.55);
         }
 
-        /* Título da Proposta */
         .proposal-title {
             font-size: 2rem;
             font-weight: 400;
             line-height: 1.1;
         }
 
-        /* Informações do Autor e Tópico */
         .meta-row {
             display: flex;
             justify-content: space-between;
@@ -130,7 +118,6 @@
             text-align: right;
         }
 
-        /* Secção da Descrição e Cabeçalho com Suportes */
         .description-header-row {
             display: flex;
             justify-content: space-between;
@@ -171,7 +158,6 @@
             text-align: center;
         }
 
-        /* Texto Waiting for Approval */
         .waiting-title {
             color: #78C056;
             font-size: 2.25rem;
@@ -184,9 +170,9 @@
 <body>
 
 <div class="proposal-container">
-    <!-- Top Navigation / Header -->
+    <!-- Top Navigation / Header com redirecionamento explícito para a home -->
     <header class="header">
-        <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
+        <button class="header-btn" type="button" aria-label="Back" onclick="window.location.href='home.html'">
             <img src="../back.svg" alt="Back">
         </button>
         <button class="header-btn" type="button" aria-label="Logo">
@@ -199,7 +185,7 @@
 
     <!-- Conteúdo Principal Scrollável -->
     <main class="content">
-        <h1 class="proposal-title muted-text">PROPOSAL TITLE</h1>
+        <h1 class="proposal-title muted-text" id="proposalTitle">PROPOSAL TITLE</h1>
 
         <!-- Linha de Metadados -->
         <div class="meta-row muted-text">
@@ -207,17 +193,17 @@
                 <span>Author:</span>
                 <div class="author-row-details">
                     <div class="author-avatar"></div>
-                    <span style="color: black; z-index: -10;">Anonymous</span>
+                    <span style="color: black; z-index: -10;" id="proposalAuthor">Anonymous</span>
                 </div>
             </div>
-            <div class="topic-name" style="color: black;">Topic where it belongs</div>
+            <div class="topic-name" style="color: black;" id="proposalTopic">Topic where it belongs</div>
         </div>
 
         <!-- Descrição e Caixa com Estado Waiting for Approval -->
         <div class="description-section">
             <div class="description-header-row">
                 <h2 class="section-heading muted-text">Description</h2>
-                <div class="supports-count"><strong>24</strong> supports</div>
+                <div class="supports-count"><strong id="supportsCount">24</strong> supports</div>
             </div>
             <div class="description-box">
                 <div class="waiting-title">
@@ -227,6 +213,33 @@
         </div>
     </main>
 </div>
+
+<script>
+    // Opcional: Carregar dinamicamente o título, tópico e suportes se necessário
+    window.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const proposalId = urlParams.get('id');
+
+        if (proposalId) {
+            try {
+                const response = await fetch('default_values.json');
+                const data = await response.json();
+                const hp = data.home_page;
+                const allProposals = [...(hp.proposals_to_support || []), ...(hp.user || [])];
+                const found = allProposals.find(p => p.id == proposalId);
+
+                if (found) {
+                    if (found.title) document.getElementById('proposalTitle').textContent = found.title;
+                    if (found.author) document.getElementById('proposalAuthor').textContent = found.author;
+                    if (found.topic) document.getElementById('proposalTopic').textContent = found.topic;
+                    if (found.supportes !== undefined) document.getElementById('supportsCount').textContent = found.supportes;
+                }
+            } catch (err) {
+                console.error("Erro ao carregar dados na página de espera:", err);
+            }
+        }
+    });
+</script>
 
 </body>
 </html>

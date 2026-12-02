@@ -1,16 +1,30 @@
 {
     "home_page": {
+
+        "user":[
+            {
+                "id": 1,
+                "title": "Advanced InDesign Training",
+                "author": "Paulo Faria",
+                "topic": "Workshops and Skills",
+                "small_description": "Hands-on data analysis session using spreadsheets.",
+                "supports_needed": 50,
+                "deadline": "Ends in 2 days - 21 november",
+                "supportes": 24
+            }
+
+        ],
         "proposals_to_support": [
             {
                 "id": 2,
                 "title": "Advanced InDesign Training",
                 "author": "Sónia Matias",
-                "entities": "NEI, AAC",
                 "topic": "Workshops and Skills",
                 "small_description": "Hands-on data analysis session using spreadsheets.",
                 "big_description": "This workshop covers advanced formula management, pivot tables, and macros to empower students with essential data manipulation skills for academic and professional success.",
                 "deadline": "Ends in 2 days - 21 november",
-                "supportes": 19
+                "suports_needed": 50,
+                "supportes": 49
             }
         ],
         "accepted_proposals": [
@@ -23,6 +37,7 @@
                 "small_description": "Hands-on data analysis session using spreadsheets.",
                 "big_description": "This workshop covers advanced formula management, pivot tables, and macros to empower students with essential data manipulation skills for academic and professional success.",
                 "deadline": "Ends in 5 days - 24 november",
+                "votes in favor needed": 50,
                 "votes_in_favor": 5,
                 "votes_against": 2
             },

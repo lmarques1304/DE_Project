@@ -4,12 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proposal Details</title>
-
-    <script src="js/voting_pages.js" defer></script>
-    <script src="/js/pop_up_user.js" defer></script>
-
     <style>
-        /* Reset e Configuração Global */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -22,10 +17,9 @@
             font-family: 'Inter', sans-serif;
             background: white;
             color: black;
-            overflow: hidden; /* Previne scroll duplo no body */
+            overflow: hidden;
         }
 
-        /* Contentor Principal (Proporção de Telemóvel) */
         .proposal-container {
             display: flex;
             flex-direction: column;
@@ -37,7 +31,6 @@
             background: white;
         }
 
-       /* Header fixo no topo */
         .header {
             display: flex;
             justify-content: space-between;
@@ -53,7 +46,6 @@
             z-index: 100;
         }
 
-        /* Botões do header */
         .header-btn {
             background: none;
             border: none;
@@ -67,7 +59,6 @@
             height: 2rem;
         }
         
-        /* Conteúdo Principal Scrollável mas sem barra visível */
         .content {
             flex: 1;
             overflow-y: auto;
@@ -77,28 +68,44 @@
             gap: 1.25rem;
             padding-top: 5rem;
             padding-bottom: 6rem;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* Internet Explorer 10+ */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         .content::-webkit-scrollbar {
-            display: none; /* Chrome, Safari e Opera */
+            display: none;
         }
 
-        /* Título da Proposta */
+        .deadline-badge {
+            align-self: flex-start;
+            background: #FFFFFF;
+            border: 1px solid #B5B5B5;
+            color: black;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.3rem;
+        }
+
         .proposal-title {
             font-size: 2rem;
             font-weight: 400;
             line-height: 1.1;
         }
 
-        /* Informações do Autor e Tópico */
         .meta-row {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             font-size: 0.75rem;
             color: black;
+        }
+
+        .left-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            align-items: flex-start;
         }
 
         .author-info {
@@ -121,7 +128,6 @@
             flex-shrink: 0;
         }
 
-        /* Votos e Tópico */
         .topic-and-votes {
             display: flex;
             flex-direction: column;
@@ -134,6 +140,11 @@
             font-size: 0.75rem;
         }
 
+        .votes-needed-text {
+            font-size: 0.75rem;
+            color: #555555;
+        }
+
         .votes-count {
             font-size: 0.75rem;
             line-height: 1.2;
@@ -143,7 +154,6 @@
             font-weight: 700;
         }
 
-        /* Secção de Descrição e Caixa Cinzenta */
         .description-section {
             display: flex;
             flex-direction: column;
@@ -157,13 +167,14 @@
 
         .description-box {
             width: 100%;
-            height: 33rem;
+            min-height: 15rem;
             background: #EEEEEE;
             border-radius: 0.3rem;
             padding: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
         }
 
-        /* Footer Fixo em Baixo com o Botão VOTE */
         .footer {
             position: absolute;
             bottom: 0;
@@ -179,7 +190,6 @@
             z-index: 100;
         }
 
-        /* Botão Vote padrão */
         .vote-btn {
             background: #78C056;
             border: 2px solid #78C056;
@@ -196,11 +206,6 @@
             filter: brightness(0.95);
         }
 
-        .vote-btn:active {
-            transform: scale(0.98);
-        }
-
-        /* Estilo para quando já votou (In Favor ou Against) */
         .vote-btn.voted-in-favor,
         .vote-btn.voted-against {
             background: #C2E1B1;
@@ -208,7 +213,6 @@
             color: #555555;
         }
 
-        /* Estlos do Pop-up de Votação (Centralizado) */
         .vote-popup-overlay {
             position: fixed;
             top: 0;
@@ -295,7 +299,6 @@
 <body>
 
 <div class="proposal-container">
-    <!-- Top Navigation / Header -->
     <header class="header">
         <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
             <img src="back.svg" alt="Back">
@@ -308,42 +311,43 @@
         </button>
     </header>   
 
-    <!-- Conteúdo Principal Scrollável -->
     <main class="content">
-        <h1 class="proposal-title">PROPOSAL TITLE</h1>
+        <!-- Adicionado o badge da deadline aqui -->
+        <span class="deadline-badge" id="proposalDeadline">Loading deadline...</span>
+        
+        <h1 class="proposal-title" id="proposalTitle">Loading...</h1>
 
-        <!-- Linha de Metadados (Autor, Entidades e Votos/Tópico) -->
         <div class="meta-row">
-            <div class="author-info">
-                <span>Author: Entities</span>
-                <div class="author-row-details">
-                    <div class="author-avatar"></div>
-                    <span>Anonymous</span>
+            <div class="left-meta">
+                <div class="author-info">
+                    <span id="authorEntities">Author: -</span>
+                    <div class="author-row-details">
+                        <div class="author-avatar"></div>
+                        <span id="proposalAuthor">Anonymous</span>
+                    </div>
                 </div>
+                <span class="votes-needed-text">Votes in favor needed - <span id="votesNeeded">50</span></span>
             </div>
             <div class="topic-and-votes">
-                <span class="topic-name">Topic where it belongs</span>
+                <span class="topic-name" id="proposalTopic">-</span>
                 <div class="votes-count">
-                    <strong>5</strong> votes in favor<br>
-                    <strong>2</strong> votes against
+                    <strong id="favorCount">0</strong> votes in favor<br>
+                    <strong id="againstCount">0</strong> votes against
                 </div>
             </div>
         </div>
 
-        <!-- Descrição e Caixa -->
         <div class="description-section">
             <h2 class="section-heading">Description</h2>
-            <div class="description-box"></div>
+            <div class="description-box" id="proposalDescription">Loading description...</div>
         </div>
     </main>
 
-    <!-- Footer Fixo com Botão VOTE -->
     <footer class="footer">
         <button type="button" class="vote-btn" id="voteActionBtn">VOTE</button>
     </footer>
 </div>
 
-<!-- Pop-up de Votação (Centralizado) -->
 <div class="vote-popup-overlay" id="votePopupOverlay">
     <div class="vote-popup-card">
         <div class="vote-popup-header">
@@ -366,38 +370,120 @@
     const voteInFavorBtn = document.getElementById('voteInFavor');
     const voteAgainstBtn = document.getElementById('voteAgainst');
 
-    // Abrir o pop-up apenas se ainda não tiver votado
-    voteActionBtn.addEventListener('click', () => {
-        if (!voteActionBtn.classList.contains('voted-in-favor') && !voteActionBtn.classList.contains('voted-against')) {
-            popupOverlay.classList.add('active');
+    const favorCountEl = document.getElementById('favorCount');
+    const againstCountEl = document.getElementById('againstCount');
+    const votesNeededEl = document.getElementById('votesNeeded');
+    const deadlineEl = document.getElementById('proposalDeadline');
+
+    let favorVotes = 0;
+    let againstVotes = 0;
+    let currentVote = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const proposalId = parseInt(urlParams.get('id'));
+    const proposalType = urlParams.get('type');
+
+    async function loadProposalDetails() {
+        try {
+            const response = await fetch('default_values.json');
+            const data = await response.json();
+            const hp = data.home_page;
+
+            let listToSearch = [];
+            if (proposalType === 'support') listToSearch = hp.proposals_to_support;
+            else if (proposalType === 'accepted') listToSearch = hp.accepted_proposals;
+            else if (proposalType === 'confirmed') listToSearch = hp.confirmed_decisions;
+            else if (proposalType === 'cancelled_rejected') listToSearch = hp.cancelled_rejected_proposals;
+
+            if (!listToSearch || listToSearch.length === 0) {
+                listToSearch = [
+                    ...(hp.proposals_to_support || []),
+                    ...(hp.accepted_proposals || []),
+                    ...(hp.confirmed_decisions || []),
+                    ...(hp.cancelled_rejected_proposals || []),
+                    ...(hp.user || [])
+                ];
+            }
+
+            const foundProposal = listToSearch.find(p => p.id === proposalId);
+
+            if (foundProposal) {
+                // Preenche a deadline
+                deadlineEl.textContent = foundProposal.deadline || "Open for voting";
+
+                document.getElementById('proposalTitle').textContent = foundProposal.title || "No Title";
+                document.getElementById('proposalAuthor').textContent = foundProposal.author || "Anonymous";
+                document.getElementById('authorEntities').textContent = `Author: ${foundProposal.entities || 'AAC'}`;
+                document.getElementById('proposalTopic').textContent = foundProposal.topic || "General";
+                document.getElementById('proposalDescription').textContent = foundProposal.big_description || foundProposal.small_description || "No description available.";
+
+                favorVotes = foundProposal.votes_in_favor || 0;
+                againstVotes = foundProposal.votes_against || 0;
+
+                favorCountEl.textContent = favorVotes;
+                againstCountEl.textContent = againstVotes;
+
+                // Lê o campo "votes in favor needed" do JSON
+                const votesNeeded = foundProposal["votes in favor needed"];
+                if (votesNeeded !== undefined && votesNeededEl) {
+                    votesNeededEl.textContent = votesNeeded;
+                }
+            } else {
+                document.getElementById('proposalTitle').textContent = "Proposal not found";
+                deadlineEl.textContent = "Unavailable";
+            }
+
+        } catch (error) {
+            console.error("Erro ao carregar detalhes da proposta:", error);
         }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadProposalDetails);
+
+    voteActionBtn.addEventListener('click', () => {
+        popupOverlay.classList.add('active');
     });
 
-    // Fechar com o botão 'X'
     closeBtn.addEventListener('click', () => {
         popupOverlay.classList.remove('active');
     });
 
-    // Fechar ao clicar fora do cartão (no fundo escuro)
     popupOverlay.addEventListener('click', (e) => {
         if (e.target === popupOverlay) {
             popupOverlay.classList.remove('active');
         }
     });
 
-    // Ação de votar "In Favor"
-    voteInFavorBtn.addEventListener('click', () => {
-        voteActionBtn.textContent = "VOTED - IN FAVOR";
-        voteActionBtn.classList.add('voted-in-favor');
-        popupOverlay.classList.remove('active');
-    });
+    function handleVote(choice) {
+        if (currentVote === choice) {
+            popupOverlay.classList.remove('active');
+            return;
+        }
 
-    // Ação de votar "Against"
-    voteAgainstBtn.addEventListener('click', () => {
-        voteActionBtn.textContent = "VOTED - AGAINST";
-        voteActionBtn.classList.add('voted-against');
+        if (currentVote === 'favor') favorVotes--;
+        else if (currentVote === 'against') againstVotes--;
+
+        voteActionBtn.classList.remove('voted-in-favor', 'voted-against');
+
+        if (choice === 'favor') {
+            favorVotes++;
+            voteActionBtn.textContent = "VOTED - IN FAVOR";
+            voteActionBtn.classList.add('voted-in-favor');
+        } else if (choice === 'against') {
+            againstVotes++;
+            voteActionBtn.textContent = "VOTED - AGAINST";
+            voteActionBtn.classList.add('voted-against');
+        }
+
+        currentVote = choice;
+        favorCountEl.textContent = favorVotes;
+        againstCountEl.textContent = againstVotes;
+
         popupOverlay.classList.remove('active');
-    });
+    }
+
+    voteInFavorBtn.addEventListener('click', () => handleVote('favor'));
+    voteAgainstBtn.addEventListener('click', () => handleVote('against'));
 </script>
 
 </body>

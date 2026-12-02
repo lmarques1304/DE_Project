@@ -4,12 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cancelled Proposal</title>
-
-    <script src="js/voting_pages.js" defer></script>
-    <script src="/js/pop_up_user.js" defer></script>
-
     <style>
-        /* Reset e Configuração Global */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -22,10 +17,9 @@
             font-family: 'Inter', sans-serif;
             background: white;
             color: black;
-            overflow: hidden; /* Previne scroll duplo no body */
+            overflow: hidden;
         }
 
-        /* Contentor Principal (Proporção de Telemóvel) */
         .proposal-container {
             display: flex;
             flex-direction: column;
@@ -37,7 +31,6 @@
             background: white;
         }
 
-       /* Header fixo no topo */
         .header {
             display: flex;
             justify-content: space-between;
@@ -53,7 +46,6 @@
             z-index: 100;
         }
 
-        /* Botões do header */
         .header-btn {
             background: none;
             border: none;
@@ -67,7 +59,6 @@
             height: 2rem;
         }
         
-        /* Conteúdo Principal Scrollável */
         .content {
             flex: 1;
             overflow-y: auto;
@@ -76,7 +67,7 @@
             flex-direction: column;
             gap: 1.25rem;
             padding-top: 5rem;
-            padding-bottom: 7rem;
+            padding-bottom: 2.5rem;
             scrollbar-width: none;
             -ms-overflow-style: none;
         }
@@ -85,24 +76,30 @@
             display: none;
         }
 
-        /* Texto esmaecido */
-        .muted-text {
-            color: rgba(196.15, 196.15, 196.15, 0.55);
+        .status-badge {
+            align-self: flex-start;
+            background: #E0E0E0;
+            color: #666666;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 0.3rem;
+            text-transform: uppercase;
         }
 
-        /* Título da Proposta */
         .proposal-title {
             font-size: 2rem;
             font-weight: 400;
             line-height: 1.1;
+            color: #777777;
         }
 
-        /* Informações do Autor e Tópico */
         .meta-row {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             font-size: 0.75rem;
+            color: #555555;
         }
 
         .author-info {
@@ -125,8 +122,7 @@
             flex-shrink: 0;
         }
 
-        /* Tópico e Métricas (Suportes ou Votos) */
-        .topic-and-metrics {
+        .topic-and-votes {
             display: flex;
             flex-direction: column;
             align-items: flex-end;
@@ -134,20 +130,15 @@
             gap: 0.4rem;
         }
 
-        .topic-name {
-            font-size: 0.75rem;
-        }
-
-        .metrics-count {
+        .votes-count {
             font-size: 0.75rem;
             line-height: 1.2;
         }
 
-        .metrics-count strong {
+        .votes-count strong {
             font-weight: 700;
         }
 
-        /* Secção de Descrição e Caixa Cinzenta */
         .description-section {
             display: flex;
             flex-direction: column;
@@ -161,113 +152,87 @@
 
         .description-box {
             width: 100%;
-            height: 33rem;
-            background: rgba(237.84, 237.84, 237.84, 0.24);
+            min-height: 15rem;
+            background: #EFEFEF;
+            color: #555555;
             border-radius: 0.3rem;
             padding: 1rem;
-        }
-
-        /* Footer Fixo em Baixo com o Texto Cancelado */
-        .footer {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: white;
-            padding: 1rem 1.5rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 0.2rem;
-            z-index: 100;
-        }
-
-        .cancelled-title {
-            color: black;
-            font-size: 1.25rem;
-            font-weight: 700;
-            line-height: 1.1;
-            text-transform: uppercase;
-        }
-
-        .cancelled-subtitle {
-            color: black;
-            font-size: 0.8rem;
-            font-weight: 400;
+            font-size: 0.9rem;
+            line-height: 1.4;
         }
     </style>
 </head>
 <body>
 
-<!-- Adiciona o atributo data-cancelled-phase="support" ou "voting" para definir o estado -->
-<div class="proposal-container" id="proposalContainer" data-cancelled-phase="support">
-    <!-- Top Navigation / Header -->
+<div class="proposal-container">
     <header class="header">
         <button class="header-btn" type="button" aria-label="Back" onclick="history.back()">
-            <img src="../back.svg" alt="Back">
+            <img src="back.svg" alt="Back">
         </button>
         <button class="header-btn" type="button" aria-label="Logo">
-            <img src="../logo.svg" alt="Logo">
+            <img src="logo.svg" alt="Logo">
         </button>
         <button class="header-btn" type="button" aria-label="Account">
-            <img src="../account.svg" alt="Account">
+            <img src="account.svg" alt="Account">
         </button>
     </header>   
 
-    <!-- Conteúdo Principal Scrollável -->
     <main class="content">
-        <h1 class="proposal-title muted-text">PROPOSAL TITLE</h1>
+        <span class="status-badge">Cancelled</span>
+        <h1 class="proposal-title" id="proposalTitle">Loading...</h1>
 
-        <!-- Linha de Metadados -->
-        <div class="meta-row muted-text">
+        <div class="meta-row">
             <div class="author-info">
-                <span>Author: Entities</span>
+                <span id="authorEntities">Author: -</span>
                 <div class="author-row-details">
                     <div class="author-avatar"></div>
-                    <span>Anonymous</span>
+                    <span id="proposalAuthor">Anonymous</span>
                 </div>
             </div>
-            <div class="topic-and-metrics">
-                <span class="topic-name">Topic where it belongs</span>
-                <!-- O conteúdo aqui dentro muda automaticamente via JavaScript -->
-                <div class="metrics-count" id="metricsContainer">
-                    <!-- Dinâmico -->
+            <div class="topic-and-votes">
+                <span class="topic-name" id="proposalTopic">-</span>
+                <div class="votes-count">
+                    <strong id="favorCount">0</strong> votes in favor<br>
+                    <strong id="againstCount">0</strong> votes against
                 </div>
             </div>
         </div>
 
-        <!-- Descrição e Caixa -->
         <div class="description-section">
-            <h2 class="section-heading muted-text">Description</h2>
-            <div class="description-box"></div>
+            <h2 class="section-heading">Description</h2>
+            <div class="description-box" id="proposalDescription">Loading description...</div>
         </div>
     </main>
-
-    <!-- Footer Fixo com o Texto Cancelado -->
-    <footer class="footer">
-        <div class="cancelled-title" id="cancelledTitle">CANCELLED PROPOSAL</div>
-        <div class="cancelled-subtitle" id="cancelledSubtitle">(didn’t get enough supports)</div>
-    </footer>
 </div>
 
 <script>
-    // Podes alterar esta variável para "support" ou "voting" conforme a origem da proposta
-    const proposalPhase = "support"; // ou "voting"
+    const urlParams = new URLSearchParams(window.location.search);
+    const proposalId = parseInt(urlParams.get('id'));
 
-    const container = document.getElementById('proposalContainer');
-    const metricsContainer = document.getElementById('metricsContainer');
-    const cancelledSubtitle = document.getElementById('cancelledSubtitle');
+    async function loadCancelledDetails() {
+        try {
+            const response = await fetch('default_values.json');
+            const data = await response.json();
+            const list = data.home_page.cancelled_rejected_proposals || [];
+            const foundProposal = list.find(p => p.id === proposalId);
 
-    container.setAttribute('data-cancelled-phase', proposalPhase);
-
-    if (proposalPhase === "support") {
-        metricsContainer.innerHTML = `<strong>10</strong> supports`;
-        cancelledSubtitle.textContent = "(didn’t get enough supports)";
-    } else {
-        metricsContainer.innerHTML = `<strong>10</strong> votes in favor<br><strong>50</strong> votes against`;
-        cancelledSubtitle.textContent = "(didn’t get enough votes in favor)";
+            if (foundProposal) {
+                document.getElementById('proposalTitle').textContent = foundProposal.title;
+                document.getElementById('proposalAuthor').textContent = foundProposal.author || "Anonymous";
+                document.getElementById('authorEntities').textContent = `Author: ${foundProposal.entities || 'AAC'}`;
+                document.getElementById('proposalTopic').textContent = foundProposal.topic || "General";
+                document.getElementById('proposalDescription').textContent = foundProposal.big_description || foundProposal.small_description;
+                document.getElementById('favorCount').textContent = foundProposal.votes_in_favor || 0;
+                document.getElementById('againstCount').textContent = foundProposal.votes_against || 0;
+            } else {
+                document.getElementById('proposalTitle').textContent = "Proposal not found";
+            }
+        } catch (error) {
+            console.error("Erro ao carregar detalhes:", error);
+        }
     }
+
+    document.addEventListener("DOMContentLoaded", loadCancelledDetails);
 </script>
 
 </body>

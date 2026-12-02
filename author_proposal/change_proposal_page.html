@@ -4,10 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Change Proposal</title>
-
-    <script src="../js/author_pages.js" defer></script>
-    <script src="/js/pop_up_user.js" defer></script>
-
     <style>
         /* Reset e Configuração Global */
         * {
@@ -36,7 +32,6 @@
             position: relative;
             background: white;
         }
-
         
         /* Header fixo no topo */
         .header {
@@ -68,7 +63,6 @@
             height: 2rem;
         }
         
-        
         /* Conteúdo Principal Scrollável */
         .content {
             flex: 1;
@@ -79,7 +73,6 @@
             gap: 1.2rem;
             padding-top: 5rem;
             padding-bottom: 6rem;
-            
             scrollbar-width: none;
             -ms-overflow-style: none;
         }
@@ -161,6 +154,7 @@
             bottom: 0;
             left: 0;
             width: 100%;
+            max-width: 410px;
             background: white;
             padding: 1rem 1.5rem;
             display: flex;
@@ -258,20 +252,49 @@
             <button class="toggle-btn active" type="button">ANONYMOUS</button>
             <button class="toggle-btn" type="button">PUBLIC</button>
         </div>
-        <button class="update-btn" type="button" onclick="history.back()">UPDATE</button>
+        <button class="update-btn" type="button">UPDATE</button>
     </footer>
 </div>
 
 <script>
-    // Lógica para alternar o estado do botão de Toggle (Anonymous / Public)
-    document.querySelectorAll('.toggle-btn').forEach(button => {
+    const toggleBtns = document.querySelectorAll('.toggle-btn');
+    let isAnonymous = true;
+
+    toggleBtns.forEach(button => {
         button.addEventListener('click', function() {
-            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            toggleBtns.forEach(btn => btn.classList.remove('active'));
             this.classList.add('active');
+            isAnonymous = (this.textContent.trim() === "ANONYMOUS");
         });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedTitle = localStorage.getItem('proposal_title');
+        const savedDesc = localStorage.getItem('proposal_desc');
+        
+        if (savedTitle) document.getElementById('proposal-title').value = savedTitle;
+        if (savedDesc) document.getElementById('proposal-desc').value = savedDesc;
+    });
+
+    const updateBtn = document.querySelector('.update-btn');
+    updateBtn.addEventListener('click', function() {
+        const titleVal = document.getElementById('proposal-title').value.trim();
+        const descVal = document.getElementById('proposal-desc').value.trim();
+        const authorVal = isAnonymous ? "Anonymous" : "Paulo Faria";
+
+        if (titleVal) localStorage.setItem('proposal_title', titleVal);
+        if (descVal) localStorage.setItem('proposal_desc', descVal);
+        localStorage.setItem('proposal_author', authorVal);
+        localStorage.setItem('proposal_topic', "Workshops and Skills");
+
+        // Recupera o ID do URL para redirecionar de volta para a página de autor correta
+        const urlParams = new URLSearchParams(window.location.search);
+        const proposalId = urlParams.get('id') || 1;
+
+        // Redireciona explicitamente para a página de autor com o respetivo ID
+        window.location.href = `support_page_author.html?id=${proposalId}`;
     });
 </script>
 
 </body>
 </html>
-```[cite: 4]
